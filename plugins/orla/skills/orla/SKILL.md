@@ -31,6 +31,16 @@ Elas ficam fora da conversa até serem necessárias. Use quando o pedido pedir, 
 | "Revisa/enxuga esse texto", "tá com cara de IA", texto final para entregar | `stop-slop` |
 | Criar, redesenhar, criticar, auditar ou polir interface, componente ou design system | `impeccable` (combine com `analise-projeto` e `usabilidade` na crítica) |
 | Construir site ou landing page de empresa, com acabamento de alto nível | `design-taste-frontend` |
+| Evitar visual genérico de IA, redesenhar ou extrair o design de uma URL ou print | `hallmark` |
+| Crítica estruturada de uma tela ou peça (combine com `analise-projeto`) | `design-critique` |
+| Auditoria de acessibilidade WCAG (combine com `usabilidade`) | `accessibility-review` |
+| Auditar, documentar ou estender um design system | `design-system` |
+| Especificação para o desenvolvedor a partir de um design | `design-handoff` |
+| Microcopy, mensagens de erro, estados vazios, texto de botão | `ux-copy` |
+| Planejar pesquisa com usuários, roteiro de entrevista, teste de usabilidade | `user-research` |
+| Sintetizar entrevistas, pesquisas e testes em temas e recomendações | `research-synthesis` |
+| Moodboard ou board de referências no Adobe Firefly (precisa do conector Adobe) | `adobe-firefly-boards` |
+| Recomendar ou buscar tipografia licenciável no Adobe Fonts (precisa do conector Adobe) | `adobe-fonts` |
 
 <!-- /so-plugin -->
 

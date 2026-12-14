@@ -23,7 +23,8 @@ const taxonomia = bibliotecaDoc.slice(bibliotecaDoc.indexOf("## Taxonomia"), bib
 // "orla" é a porta de entrada; as demais viram seções do prompt.
 const ordem = ["orla", "biblioteca", "analise-referencia", "ideacao", "analise-briefing", "analise-projeto", "usabilidade", "estudo"];
 // Skills de terceiros moram na mesma pasta (para irem junto com o plugin), mas não entram no prompt.
-const terceiros = ["stop-slop", "impeccable", "design-taste-frontend"];
+const terceiros = ["stop-slop", "impeccable", "design-taste-frontend",
+  "design-critique", "accessibility-review", "design-system", "design-handoff", "ux-copy", "user-research", "research-synthesis", "hallmark", "adobe-firefly-boards", "adobe-fonts"];
 const existentes = readdirSync(join(plugin, "skills")).filter((n) => !terceiros.includes(n));
 const nomes = [...ordem.filter((n) => existentes.includes(n)), ...existentes.filter((n) => !ordem.includes(n)).sort()];
 

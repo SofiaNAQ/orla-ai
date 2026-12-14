@@ -54,7 +54,7 @@ plugins/orla/
   .mcp.json                          conectores (Notion, Figma, Canva)
   referencias/persona.md             personalidade e princípios da Orla
   referencias/biblioteca-notion.md   esquema e taxonomia da biblioteca
-  skills/<nome>/SKILL.md             uma pasta por habilidade (inclui as de terceiros: stop-slop, impeccable, design-taste-frontend)
+  skills/<nome>/SKILL.md             uma pasta por habilidade (inclui as de terceiros, que não entram no prompt dos apps)
 ```
 
 ## Roteiro
