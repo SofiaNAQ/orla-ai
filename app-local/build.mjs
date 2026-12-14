@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const aqui = dirname(fileURLToPath(import.meta.url));
 const plugin = join(aqui, "..", "plugins", "orla");
 const ler = (...p) => readFileSync(join(plugin, ...p), "utf8").trim();
-const semFrontmatter = (t) => t.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
+const semFrontmatter = (t) => t.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/<!-- so-plugin -->[\s\S]*?<!-- \/so-plugin -->\n*/g, "").trim();
 
 const ordem = ["orla", "biblioteca", "analise-referencia", "ideacao", "analise-briefing", "analise-projeto", "usabilidade", "estudo"];
 // Skills de terceiros moram na mesma pasta (para irem junto com o plugin), mas não entram no prompt.

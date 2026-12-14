@@ -14,7 +14,7 @@ if (!existsSync(plugin)) {
   process.exit(0);
 }
 
-const semFrontmatter = (texto) => texto.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
+const semFrontmatter = (texto) => texto.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/<!-- so-plugin -->[\s\S]*?<!-- \/so-plugin -->\n*/g, "").trim();
 
 const persona = readFileSync(join(plugin, "referencias", "persona.md"), "utf8").trim();
 const bibliotecaDoc = readFileSync(join(plugin, "referencias", "biblioteca-notion.md"), "utf8");
