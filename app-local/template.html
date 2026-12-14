@@ -204,6 +204,7 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
 <script>
 {
 const PROMPT = /*ORLA_PROMPT*/"";
+const HABILIDADES = /*ORLA_HABILIDADES*/{};
 const DS = "collection://436ce326-d66f-8156-9f6d-000b7e70a47a";
 const DS_ID = "436ce326-d66f-8156-9f6d-000b7e70a47a";
 const EST = "collection://436ce326-d66f-81e1-b01b-000bb167c8ee";
@@ -301,15 +302,17 @@ async function apagarConversa(id) {
   if (atual?.id === id) novaConversa(); else renderLista();
   if (db && uid) { try { await db.doc(`data/users/${uid}/${id}`).delete(); } catch (e) { console.warn(e); } }
 }
-async function salvarConversa() {
-  if (!atual || !atual.msgs.length) return;
-  atual.atualizada = Date.now();
-  if (!conversas.some((c) => c.id === atual.id)) conversas.unshift(atual);
+async function salvarConversa(conv = atual) {
+  if (!conv || !conv.msgs.length) return;
+  conv.atualizada = Date.now();
+  if (!conversas.some((c) => c.id === conv.id)) conversas.unshift(conv);
   conversas.sort((a, b) => b.atualizada - a.atualizada);
   renderLista();
   if (!db || !uid) return;
-  const dados = { id: atual.id, titulo: atual.titulo, criada: atual.criada, atualizada: atual.atualizada, msgs: atual.msgs.slice(-80) };
-  try { await db.doc(`data/users/${uid}/${atual.id}`).set(dados); }
+  const fora = Math.max(0, conv.msgs.length - 80);
+  const dados = { id: conv.id, titulo: conv.titulo, criada: conv.criada, atualizada: conv.atualizada, msgs: conv.msgs.slice(fora) };
+  if (conv.resumo) { dados.resumo = conv.resumo; dados.resumidoAte = Math.max(0, (conv.resumidoAte || 0) - fora); }
+  try { await db.doc(`data/users/${uid}/${conv.id}`).set(dados); }
   catch (e) { console.warn(e); $("#nota-db").textContent = "Não consegui salvar esta conversa agora."; }
 }
 
@@ -566,7 +569,7 @@ const urlNotion = (r) => { const m = JSON.stringify(payloadDe(r) ?? r?.content ?
 function resumoItem(it) {
   const o = { url: it.url, nome: it.nome, tipo: it.tipo };
   for (const k of ["disciplina", "estilo", "mood", "setor", "tecnicas", "palavras"]) if (it[k].length) o[k] = it[k];
-  for (const k of ["paleta", "link", "autor", "ano", "porque", "resumo", "status"]) if (it[k]) o[k] = String(it[k]).slice(0, 400);
+  for (const k of ["paleta", "link", "autor", "ano", "porque", "resumo", "status"]) if (it[k]) o[k] = String(it[k]).slice(0, 200);
   return o;
 }
 
@@ -591,7 +594,7 @@ function ferramentas(passo) {
         passo("Procurando na biblioteca");
         const itens = await carregarBiblioteca(false);
         const achados = buscar(itens, String(i.texto || ""), { tipo: i.tipo, disciplina: i.disciplina, estilo: i.estilo, mood: i.mood });
-        return { total_na_biblioteca: itens.length, encontrados: achados.length, itens: achados.slice(0, 12).map(resumoItem) };
+        return { total_na_biblioteca: itens.length, encontrados: achados.length, itens: achados.slice(0, 8).map(resumoItem) };
       },
     },
     {
@@ -692,7 +695,7 @@ function resumoEstudo(it) {
   for (const k of ["formato", "autor", "link", "nivel", "status", "revisao"]) if (it[k]) o[k === "revisao" ? "proxima_revisao" : k] = it[k];
   if (it.temas.length) o.temas = it.temas;
   if (it.conceitos.length) o.conceitos = it.conceitos.slice(0, 15);
-  if (it.resumo) o.resumo = it.resumo.slice(0, 400);
+  if (it.resumo) o.resumo = it.resumo.slice(0, 200);
   return o;
 }
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -756,15 +759,22 @@ function ferramentasEstudo(passo) {
           } catch { /* busca no texto é opcional */ }
         }
         out.encontrados = achados.length;
-        out.itens = achados.slice(0, 12).map(resumoEstudo);
+        out.itens = achados.slice(0, 8).map(resumoEstudo);
         return out;
       },
     },
     {
       name: "ler_estudo",
-      description: "Lê a página inteira de um estudo (resumo, ideias principais, glossário, perguntas de revisão e conteúdo original). Passe o url de buscar_estudos.",
-      inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] },
-      async execute(i) { passo("Lendo o material"); return { texto: await lerPagina(i.url) }; },
+      description: "Lê um estudo. Por padrão traz só o resumo, as ideias principais, o glossário e as perguntas de revisão. Passe completo: true só se precisar do conteúdo original (citação exata, trecho específico).",
+      inputSchema: { type: "object", properties: { url: { type: "string" }, completo: { type: "boolean" } }, required: ["url"] },
+      async execute(i) {
+        passo("Lendo o material");
+        if (i.completo) return { texto: await lerPagina(i.url, 30000) };
+        const t = await lerPagina(i.url, 200000);
+        const corte = t.search(/\n#+\s*Conteúdo original/i);
+        const base = corte > 0 ? t.slice(0, corte) + "\n\n[Conteúdo original omitido. Peça com completo: true se precisar.]" : t;
+        return { texto: base.length > 12000 ? base.slice(0, 12000) + "\n[…cortado]" : base };
+      },
     },
     {
       name: "salvar_estudo",
@@ -871,6 +881,16 @@ async function inserirNoCaderno(secao, ancora, linha) {
 function ferramentasAprender(passo) {
   const fs = [
     {
+      name: "carregar_habilidade",
+      description: "Carrega as instruções completas de uma habilidade da Orla (com os arquivos de referência dela). Use só quando o pedido precisar; conversa e pergunta simples não precisam.",
+      inputSchema: { type: "object", properties: { nome: { type: "string", enum: Object.keys(HABILIDADES) } }, required: ["nome"] },
+      async execute(i) {
+        const t = HABILIDADES[i.nome];
+        if (!t) throw new Error("Habilidade desconhecida. Use uma destas: " + Object.keys(HABILIDADES).join(", "));
+        return { instrucoes: t };
+      },
+    },
+    {
       name: "ler_caderno",
       description: "Lê o Caderno da Orla: preferências da designer, o que você já aprendeu, fontes em que confia e dúvidas em aberto. Leia só quando o pedido precisar (explicar, ensinar, criticar, gerar ideias, pesquisar, algo 'do jeito que eu gosto'), no máximo uma vez por conversa. Não leia para cumprimentos, catalogação ou perguntas rápidas.",
       inputSchema: { type: "object", properties: {} },
@@ -940,10 +960,12 @@ Fórum é opinião de quem trabalha: diga isso. Não invente links nem autores.`
 
 /* ---------- conversa com a Orla ---------- */
 function hoje() { const d = new Date(); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }); }
+const JANELA = 10;
 function turnos() {
-  const ms = atual.msgs.slice(-40);
+  const ms = atual.msgs.slice(atual.resumidoAte || 0);
   while (ms.length && ms[0].r !== "u") ms.shift();
-  const out = [{ role: "user", content: `${PROMPT}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
+  const res = atual.resumo ? `\n\n<resumo-da-conversa>\n${atual.resumo}\n</resumo-da-conversa>\nAcima, o resumo das mensagens mais antigas desta conversa; as recentes vêm a seguir.` : "";
+  const out = [{ role: "user", content: `${PROMPT}${res}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
   ms.forEach((m, i) => {
     let c = m.t;
     if (m.r === "u" && m.docs?.length) c += i === ms.length - 1 ? docsTurno : `\n\n[Esta mensagem tinha os arquivos ${m.docs.map((d) => "“" + d.nome + "”").join(", ")}; o texto deles não está mais aqui. Se precisar, consulte o que foi salvo nos Estudos.]`;
@@ -954,6 +976,18 @@ function turnos() {
   while (tam > 230000 && out.length > 3) { out.splice(1, 1); tam = JSON.stringify(out).length; }
   while (out.length > 1 && out[1].role !== "user") out.splice(1, 1);
   return out;
+}
+async function resumirAntigas(conv) {
+  const ini = conv.resumidoAte || 0;
+  let fim = conv.msgs.length - JANELA;
+  while (fim > ini && conv.msgs[fim]?.r !== "u") fim--;
+  if (fim - ini < 4) return;
+  const trecho = conv.msgs.slice(ini, fim).map((m) => `${m.r === "u" ? "Designer" : "Orla"}: ${m.t.slice(0, 3000)}`).join("\n\n");
+  const pedido = `Atualize o resumo de uma conversa entre uma designer e a Orla (assistente de design). Guarde só o que importa para continuar: objetivo, decisões, preferências ditas, o que foi salvo no Notion (com títulos e links), perguntas em aberto e fontes citadas (com links). Até 180 palavras, em tópicos, em português.\n\nResumo atual:\n${conv.resumo || "(vazio)"}\n\nMensagens novas a incluir:\n${trecho}\n\nDevolva só o novo resumo.`;
+  try {
+    const r = await sample(pedido, { modelTier: "quick", cache: false });
+    if (r?.text) { conv.resumo = r.text.trim().slice(0, 4000); conv.resumidoAte = fim; await salvarConversa(conv); }
+  } catch { /* tenta de novo na próxima mensagem */ }
 }
 function msgSample(e) {
   const c = e?.code;
@@ -967,6 +1001,12 @@ function msgSample(e) {
   if (c === "prompt_too_large") return "A conversa ficou longa demais. Comece uma nova.";
   if (c === "empty_completion") return "A Orla não respondeu nada. Tente reformular.";
   return "A resposta foi interrompida. Tente de novo.";
+}
+const PESADO = /\b(critic|crític|revis|avali|analis|anális|ideia|ideaç|conceito|briefing|projeto|usabilidad|acessibil|pesquis|quiz|explic|ensin|trilha|estud|compar|estratég|naming|nome)/i;
+function nivelModelo(texto, anexos) {
+  if (/^\s*!/.test(texto)) return "complex";
+  if (anexos || texto.length > 280 || PESADO.test(texto)) return "default";
+  return "quick";
 }
 async function enviar() {
   if (ocupado) return;
@@ -1011,6 +1051,7 @@ async function enviar() {
     },
   };
   if (imgs.length) opts.images = imgs;
+  opts.modelTier = nivelModelo(msg.t, imgs.length + docsF.length);
   if (limites?.tools && mcp) opts.tools = [...ferramentas(passo), ...ferramentasEstudo(passo), ...ferramentasAprender(passo)];
   try {
     const r = await sample(turnos(), opts);
@@ -1025,6 +1066,7 @@ async function enviar() {
   } finally {
     estadoEnvio(false); ctl = null;
     await salvarConversa();
+    if (atual && atual.msgs.length - (atual.resumidoAte || 0) > JANELA + 4) resumirAntigas(atual);
     if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false);
   }
 }

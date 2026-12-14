@@ -28,7 +28,7 @@ Gere ideias usando pelo menos três técnicas diferentes e diga qual usou em cad
 
 Inclua de propósito algumas ideias mais ousadas. Nada de julgar ainda.
 
-Busque na Biblioteca Orla (skill `biblioteca`) referências que conversem com as ideias mais fortes e cite-as pelo nome e link.
+Se o designer quiser referências para as ideias mais fortes, ofereça buscar na Biblioteca Orla (skill `biblioteca`) e cite pelo nome e link. Não busque por padrão.
 
 ## 3. Convergir
 

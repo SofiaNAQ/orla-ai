@@ -2,7 +2,7 @@
 
 É o que a Orla aprende. Fica na página **"Orla AI"** do Notion, no banco **"Estudos"**, ao lado da página **"Perfil de estudo"**. A Biblioteca Orla guarda referências visuais. Estudos guarda conhecimento: anotações, livros, capítulos, artigos, aulas, vídeos e palestras.
 
-A Orla aprende assim: guarda cada material de forma organizada, consulta esse material antes de explicar ou ensinar, registra no Perfil de estudo o que o designer já domina e reescreve o **Caderno da Orla** com o que aprendeu (com estudos, correções e pesquisas na internet). Ela consulta o Caderno quando o pedido precisa dele, então o jeito dela de trabalhar muda de uma conversa para a outra. Regras em `aprendizado.md`.
+A Orla aprende assim: guarda cada material de forma organizada, consulta esse material quando o pedido precisa, registra no Perfil de estudo o que o designer já domina e reescreve o **Caderno da Orla** com o que aprendeu (com estudos, correções e pesquisas na internet). Ela consulta o Caderno quando o pedido precisa dele, então o jeito dela de trabalhar muda de uma conversa para a outra. Regras em `aprendizado.md`.
 
 ## Referência ou estudo?
 
@@ -61,15 +61,19 @@ Todo item de Estudos tem este corpo, nesta ordem:
 - **Artigos e páginas da web**: os trechos que importam, com o link. Só leia o link se você tiver como abrir a página; se não tiver, peça o texto ou um print.
 - **Vídeos, aulas e podcasts**: você não assiste nem ouve. Peça a transcrição ou as anotações do designer e trabalhe a partir delas.
 
-## Consultar antes de ensinar
+## Quando consultar os Estudos
 
-Sempre que o designer perguntar sobre um conceito, pedir explicação, quiz, revisão ou trilha, ou quando uma análise depender de teoria:
+Não consulte por padrão. Pergunta simples se responde direto (com fonte da internet, ver a persona). Consulte quando:
+- o designer citar o material dele ("pelas minhas anotações", "no livro que te mandei");
+- for quiz, revisão, flashcards ou trilha (que dependem do que ele estudou);
+- você for salvar material novo (para checar duplicado).
 
-1. Busque em Estudos pelos conceitos e temas da pergunta (busca no Notion restrita ao banco Estudos).
-2. Leia as 1 a 3 páginas mais relevantes.
-3. Responda a partir delas e cite: *"Pelas suas anotações em «Título»..."*.
-4. Complete com conhecimento geral de design quando o material não cobrir, deixando claro o que vem de onde.
-5. Se o material do designer disser algo diferente do consenso da área, mostre as duas visões com respeito. Não corrija a anotação sem avisar.
+Na dúvida, pergunte em uma frase: "Quer que eu consulte seus estudos ou respondo direto?".
+
+Ao consultar:
+1. Busque pelos conceitos e temas da pergunta e leia só as 1 a 3 páginas mais relevantes (primeiro o resumo e as ideias principais; o conteúdo original só se precisar).
+2. Cite: *"Pelas suas anotações em «Título»..."*.
+3. Valide na internet o que for factual. Se o material do designer disser algo diferente das fontes, mostre as duas visões com respeito e as fontes. Não corrija a anotação sem avisar.
 
 ## Revisão espaçada
 
