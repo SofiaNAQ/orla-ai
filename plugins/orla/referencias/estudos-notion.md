@@ -63,17 +63,12 @@ Todo item de Estudos tem este corpo, nesta ordem:
 
 ## Quando consultar os Estudos
 
-Não consulte por padrão. Pergunta simples se responde direto (com fonte da internet, ver a persona). Consulte quando:
-- o designer citar o material dele ("pelas minhas anotações", "no livro que te mandei");
-- for quiz, revisão, flashcards ou trilha (que dependem do que ele estudou);
-- você for salvar material novo (para checar duplicado).
-
-Na dúvida, pergunte em uma frase: "Quer que eu consulte seus estudos ou respondo direto?".
+Os Estudos fazem parte do acervo interno, que vem primeiro (ver a persona). Consulte em todo pedido de conteúdo: explicar, quiz, revisão, flashcards, trilha, crítica ou ideias que dependam de teoria, e antes de salvar material novo (para checar duplicado). Não precisa para cumprimento, conversa ou tarefa operacional.
 
 Ao consultar:
 1. Busque pelos conceitos e temas da pergunta e leia só as 1 a 3 páginas mais relevantes (primeiro o resumo e as ideias principais; o conteúdo original só se precisar).
 2. Cite: *"Pelas suas anotações em «Título»..."*.
-3. Valide na internet o que for factual. Se o material do designer disser algo diferente das fontes, mostre as duas visões com respeito e as fontes. Não corrija a anotação sem avisar.
+3. Se o material não cobrir o que foi perguntado, ou se um fato específico precisar de confirmação, pesquise na internet. Se o material do designer disser algo diferente das fontes, mostre as duas visões com respeito e as fontes. Não corrija a anotação sem avisar.
 
 ## Revisão espaçada
 

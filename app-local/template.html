@@ -881,6 +881,30 @@ async function inserirNoCaderno(secao, ancora, linha) {
 function ferramentasAprender(passo) {
   const fs = [
     {
+      name: "buscar_acervo",
+      description: "Busca de uma vez no acervo interno da designer: Biblioteca Orla (referências), Estudos e Caderno da Orla. É a primeira fonte para qualquer pedido de conteúdo. Devolve itens compactos (com url) e as linhas do Caderno que tocam no assunto. Use ler_estudo para abrir um estudo.",
+      inputSchema: { type: "object", properties: { texto: { type: "string", description: "Termos-chave do pedido" } }, required: ["texto"] },
+      async execute(i) {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Consultando seu acervo");
+        const q = String(i.texto || "");
+        const [bib, est, cad] = await Promise.all([
+          carregarBiblioteca(false).catch(() => []),
+          carregarEstudos(false).catch(() => []),
+          lerCaderno(false).catch(() => ""),
+        ]);
+        const termos = norm(q).split(/[^a-z0-9#]+/).filter((t) => t.length > 2).map(raiz);
+        const linhas = termos.length ? String(cad).split("\n").filter((l) => /^\s*[-*]/.test(l) && termos.some((t) => norm(l).includes(t))).slice(0, 8).map((l) => l.trim().slice(0, 300)) : [];
+        const out = {
+          biblioteca: buscar(bib, q).slice(0, 5).map(resumoItem),
+          estudos: buscarEstudos(est, q).slice(0, 5).map(resumoEstudo),
+          caderno: linhas,
+        };
+        if (!out.biblioteca.length && !out.estudos.length && !out.caderno.length) out.nada = "Nada no acervo sobre isso. Se precisar de fonte, use pesquisar_na_web.";
+        return out;
+      },
+    },
+    {
       name: "carregar_habilidade",
       description: "Carrega as instruções completas de uma habilidade da Orla (com os arquivos de referência dela). Use só quando o pedido precisar; conversa e pergunta simples não precisam.",
       inputSchema: { type: "object", properties: { nome: { type: "string", enum: Object.keys(HABILIDADES) } }, required: ["nome"] },
