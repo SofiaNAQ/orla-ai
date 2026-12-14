@@ -125,6 +125,12 @@ body[data-humor=aliviada] .fala{border-color:var(--s300)}
 .chat-topo button{display:inline-flex;align-items:center;gap:8px;background:var(--n700);border:1px solid var(--n600);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;font-weight:500;color:var(--n100)}
 .chat-topo button:hover{border-color:var(--w400)}
 .chat-topo button svg{width:16px;height:16px}
+.chat{container-type:inline-size}
+.rapidos{display:flex;gap:6px;padding-right:8px;margin-right:2px;border-right:1px solid var(--n700)}
+.chat-topo .rapidos button{border:0;color:var(--p900);font-weight:600}
+.chat-topo .rapidos button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.rapidos .r-referencia{background:var(--w300)}.rapidos .r-estudo{background:var(--w200)}.rapidos .r-quiz{background:var(--w100)}
+@container (max-width:780px){.rapidos .rot{display:none}.chat-topo .rapidos button{width:40px;padding:0;justify-content:center}}
 .msgs{flex:1;overflow-y:auto;padding:24px max(16px,3vw);display:flex;flex-direction:column;gap:18px;scrollbar-color:var(--n600) transparent}
 .msgs>*{max-width:760px;width:100%;margin-inline:auto}
 .msg.u{align-self:flex-end;background:var(--w300);color:var(--p900);border-radius:20px 20px 6px 20px;padding:12px 16px;width:auto;max-width:min(620px,88%);margin-inline:auto 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -317,6 +323,7 @@ main{display:block}
     <div class="chat" id="chat">
       <div class="chat-topo">
         <h2 id="titulo-conversa">Nova conversa</h2>
+        <div class="rapidos" role="group" aria-label="Atalhos"><button type="button" class="r-referencia" data-acao="referencia" title="Adicionar referências" aria-label="Adicionar referências"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span class="rot">Referência</span></button><button type="button" class="r-estudo" data-acao="estudo" title="Adicionar estudo" aria-label="Adicionar estudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/></svg><span class="rot">Estudo</span></button><button type="button" class="r-quiz" data-acao="quiz" title="Estudar com quizzes" aria-label="Estudar com quizzes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg><span class="rot">Quiz</span></button></div>
         <button type="button" id="btn-lista" aria-controls="lista" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg><span class="rot">Conversas</span></button>
         <button type="button" id="nova-topo" aria-label="Nova conversa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span class="rot">Nova</span></button>
       </div>
@@ -474,12 +481,18 @@ const ACOES = {
   estudo: ["Estudo: guarda este material nos meus Estudos.\n\n", "Anexe o PDF, fotos do caderno ou cole o texto."],
   quiz: ["Faz um quiz de 5 perguntas, uma por vez, sobre ", "Diga o tema, ou peça o que você tem para revisar."],
 };
-document.querySelector(".botoes").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-acao]"); if (!b) return;
-  const [texto, dica] = ACOES[b.dataset.acao];
+function acionar(acao, nova) {
+  const [texto, dica] = ACOES[acao];
   location.hash = "#conversar";
-  if (b.dataset.acao !== "conversar" && !ocupado && atual?.msgs.length) novaConversa();
-  preencher(texto); aviso(dica);
+  if (nova && acao !== "conversar" && !ocupado && atual?.msgs.length) novaConversa();
+  const ta = $("#texto");
+  preencher(ta.value.trim() && !nova ? texto + ta.value.trim() : texto); aviso(dica);
+}
+document.querySelector(".botoes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]"); if (b) acionar(b.dataset.acao, true);
+});
+document.querySelector(".rapidos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]"); if (b) acionar(b.dataset.acao, false);
 });
 $("#ver-todas").addEventListener("click", () => { location.hash = "#conversar"; abrirLista(); });
 $("#recentes").addEventListener("click", (e) => {
