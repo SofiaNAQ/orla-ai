@@ -40,7 +40,7 @@ Em toda escrita, acrescente uma linha em "Registro de mudanças". No fim da resp
 
 ### Mudar as próprias instruções
 
-As habilidades e a persona ficam no repositório (`plugins/orla/`). No Claude Code, quando perceber que uma regra delas atrapalha ou falta algo que se repete, proponha a mudança em uma ou duas frases. Se a designer aprovar, edite o arquivo, rode `node web/scripts/gerar-prompt.mjs`, `node app-local/build.mjs` e `node projeto-claude/gerar.mjs`, faça commit, avise que os arquivos mudados precisam ser reenviados ao Projeto do claude.ai e anote no Registro de mudanças do Caderno. Fora do Claude Code (app, claude.ai), anote a proposta em "Testes e ajustes".
+As habilidades e a persona ficam no repositório (`plugins/orla/`). No Claude Code, quando perceber que uma regra delas atrapalha ou falta algo que se repete, proponha a mudança em uma ou duas frases. Se a designer aprovar, edite o arquivo, rode `node app-local/build.mjs` e `node projeto-claude/gerar.mjs`, faça commit, avise que os arquivos mudados precisam ser reenviados ao Projeto do claude.ai e anote no Registro de mudanças do Caderno. Fora do Claude Code (app, claude.ai), anote a proposta em "Testes e ajustes".
 
 ## Pesquisa na internet
 
