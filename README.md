@@ -1,0 +1,60 @@
+# Orla
+
+Parceira criativa para designers. A Orla organiza referências, analisa briefings, projetos e usabilidade, ajuda a gerar ideias e ensina com perguntas e quizzes. Ela **auxilia, não substitui** o designer.
+
+## O que ela faz
+
+| Skill | Para quê | Exemplo de pedido |
+|---|---|---|
+| `orla` | Porta de entrada: apresenta a Orla e encaminha o pedido | "Orla, por onde começo neste projeto?" |
+| `biblioteca` | Cataloga e busca referências na Biblioteca Orla (Notion) | "Salva essas 5 imagens", "tem algo de embalagem minimalista em verde?" |
+| `analise-referencia` | Desmonta uma referência e explica por que funciona | "Por que esse cartaz funciona?" |
+| `ideacao` | Brainstorm guiado e caminhos criativos | "Preciso de conceitos para uma marca de café" |
+| `analise-briefing` | Extrai objetivos, lacunas e perguntas para o cliente | "Me ajuda com esse briefing" |
+| `analise-projeto` | Crítica construtiva do seu trabalho | "Revisa essa identidade" + link do Figma |
+| `usabilidade` | Heurísticas de Nielsen e acessibilidade (WCAG) | "Esse fluxo de checkout está bom?" |
+| `estudo` | Explicações, resumos de livros, quizzes, flashcards, trilhas | "Me faz um quiz de tipografia" |
+
+No Claude Code, cada skill também vira um comando: `/orla:biblioteca`, `/orla:estudo` etc.
+
+## Biblioteca Orla: o lugar único do material
+
+Todo material do time (referências, projetos, livros em PDF, artigos, briefings) vai para um banco de dados no Notion chamado **Biblioteca Orla**. O esquema e a taxonomia estão em [`plugins/orla/referencias/biblioteca-notion.md`](plugins/orla/referencias/biblioteca-notion.md).
+
+Para enviar material, é só mandar para a Orla na conversa (anexo ou link) e pedir para salvar. Ela olha, classifica e guarda.
+
+## Instalação
+
+### Claude Code
+
+```bash
+claude plugin marketplace add sofianaq/orla-ai
+```
+
+```bash
+claude plugin install orla@orla-ai
+```
+
+O repositório é privado: cada designer precisa ter acesso a ele no GitHub.
+
+### Conectores
+
+A Orla usa os conectores do Notion, Figma e Canva (já declarados em `plugins/orla/.mcp.json`) e o do Adobe quando estiver ativo. Na primeira vez, cada pessoa faz login no conector com a própria conta.
+
+## Estrutura
+
+```
+.claude-plugin/marketplace.json      catálogo para instalar o plugin
+plugins/orla/
+  .claude-plugin/plugin.json         manifesto do plugin
+  .mcp.json                          conectores (Notion, Figma, Canva)
+  referencias/persona.md             personalidade e princípios da Orla
+  referencias/biblioteca-notion.md   esquema e taxonomia da biblioteca
+  skills/<nome>/SKILL.md             uma pasta por habilidade
+```
+
+## Roteiro
+
+1. **Agora:** plugin com as skills e a Biblioteca Orla no Notion. Testar com o time.
+2. **Depois:** ajustar persona e taxonomia com o uso real, adicionar testes automáticos das skills (evals).
+3. **Futuro:** app web próprio da Orla (para designers sem conta do Claude), reaproveitando estas skills.

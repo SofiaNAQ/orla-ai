@@ -1,0 +1,15 @@
+{
+  "name": "orla-ai",
+  "owner": { "name": "Sofia Queiroz" },
+  "metadata": {
+    "description": "Orla: parceira criativa para designers."
+  },
+  "plugins": [
+    {
+      "name": "orla",
+      "source": "./plugins/orla",
+      "description": "Parceira criativa que organiza referências, analisa briefings, projetos e usabilidade, gera ideias e ensina design.",
+      "version": "0.1.0"
+    }
+  ]
+}

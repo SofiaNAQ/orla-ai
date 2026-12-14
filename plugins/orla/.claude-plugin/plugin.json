@@ -1,0 +1,7 @@
+{
+  "name": "orla",
+  "version": "0.1.0",
+  "description": "Orla: parceira criativa para designers. Organiza referências numa biblioteca única, analisa briefings, projetos e usabilidade, ajuda a gerar ideias e ensina com perguntas e quizzes.",
+  "author": { "name": "Sofia Queiroz" },
+  "keywords": ["design", "referencias", "briefing", "usabilidade", "criatividade", "estudo"]
+}
