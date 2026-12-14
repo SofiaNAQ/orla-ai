@@ -1,6 +1,6 @@
 ---
 name: sugestoes
-description: Sugere o que estudar hoje e tendências criativas para olhar, a partir dos gostos e interesses do profissional. Use quando ele perguntar "o que estudo hoje?", "sugestões do dia", "o que está em alta?", "tendências", "me indica algo para ver", ou pedir ideias de estudo.
+description: Sugere o que estudar hoje e tendências criativas para olhar, a partir dos gostos e interesses do designer. Use quando ele perguntar "o que estudo hoje?", "sugestões do dia", "o que está em alta?", "tendências", "me indica algo para ver", ou pedir ideias de estudo.
 ---
 
 # Sugestões do dia

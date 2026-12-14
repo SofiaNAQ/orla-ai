@@ -38,4 +38,4 @@ Sugira o caminho: enviar perguntas, buscar referências na biblioteca, partir pa
 
 ## Guardar
 
-Ofereça salvar o briefing e a análise na Biblioteca Orla com Tipo "Briefing" (skill `biblioteca`). Não salve dados sensíveis do cliente (valores, contatos pessoais) sem o designer confirmar.
+Guarde a análise no projeto do cliente, no banco Projetos (skill `projetos`): crie o projeto se ainda não existir. Não salve dados sensíveis do cliente (valores, contatos pessoais) sem o designer confirmar.

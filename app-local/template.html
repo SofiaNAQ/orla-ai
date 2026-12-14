@@ -211,6 +211,8 @@ const EST = "collection://436ce326-d66f-81e1-b01b-000bb167c8ee";
 const EST_ID = "436ce326-d66f-81e1-b01b-000bb167c8ee";
 const PERFIL = "436ce326d66f810cbd88eaffbdee4f35";
 const CADERNO = "436ce326d66f81f2a501d6015827c3ea";
+const PROJ = "collection://436ce326-d66f-8198-a9f9-000b7e42e2f6";
+const PROJ_ID = "436ce326-d66f-8198-a9f9-000b7e42e2f6";
 const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -767,8 +769,8 @@ function ferramentasEstudo(passo) {
       },
     },
     {
-      name: "ler_estudo",
-      description: "Lê um estudo. Por padrão traz só o resumo, as ideias principais, o glossário e as perguntas de revisão. Passe completo: true só se precisar do conteúdo original (citação exata, trecho específico).",
+      name: "ler_pagina",
+      description: "Lê uma página do Notion (estudo, projeto, referência). Em estudos, por padrão traz só o resumo, as ideias principais, o glossário e as perguntas de revisão. Passe completo: true só se precisar do conteúdo original (citação exata, trecho específico).",
       inputSchema: { type: "object", properties: { url: { type: "string" }, completo: { type: "boolean" } }, required: ["url"] },
       async execute(i) {
         passo("Lendo o material");
@@ -855,6 +857,116 @@ function ferramentasEstudo(passo) {
 }
 const limpaLinha = (s) => String(s).replace(/\s+/g, " ").trim().slice(0, 500);
 
+/* ---------- projetos ---------- */
+let projetos = null;
+function itemProjeto(row) {
+  return {
+    url: String(row?.url || ""), projeto: txt(campo(row, "Projeto")), cliente: txt(campo(row, "Cliente")),
+    etapa: txt(campo(row, "Etapa")), disciplina: lista(campo(row, "Disciplina")), entregaveis: txt(campo(row, "Entregáveis")),
+    prazo: txt(campo(row, "date:Prazo:start") ?? campo(row, "Prazo")).slice(0, 10), proximo: txt(campo(row, "Próximo passo")),
+    resumo: txt(campo(row, "Resumo da Orla")), refs: lista(campo(row, "Referências")),
+  };
+}
+async function carregarProjetos(forcar) {
+  if (projetos && !forcar) return projetos;
+  if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+  let r;
+  try { r = await mcp.callTool(NOTION, "notion-query-data-sources", { data: { mode: "rows", data_source_url: PROJ, limit: 100, sort: [{ property: "Criado em", direction: "descending" }] } }, { cache: false }); }
+  catch (e) { throw erroMcp(e); }
+  const p = payloadDe(r) || {};
+  projetos = (p.results || p.rows || []).map(itemProjeto);
+  return projetos;
+}
+function resumoProjeto(it) {
+  const o = { url: it.url, projeto: it.projeto };
+  for (const k of ["cliente", "etapa", "entregaveis", "prazo", "proximo", "resumo"]) if (it[k]) o[k === "proximo" ? "proximo_passo" : k] = String(it[k]).slice(0, 200);
+  if (it.disciplina.length) o.disciplina = it.disciplina;
+  return o;
+}
+function propsProjeto(c) {
+  const props = {}, selects = {}, multis = {};
+  for (const [k, nome] of [["projeto", "Projeto"], ["cliente", "Cliente"], ["entregaveis", "Entregáveis"], ["proximo_passo", "Próximo passo"], ["resumo", "Resumo da Orla"]]) if (c[k]) props[nome] = String(c[k]).slice(0, 1900);
+  if (c.etapa) { selects["Etapa"] = String(c.etapa); props["Etapa"] = selects["Etapa"]; }
+  if (c.disciplina) { const arr = [...new Set([].concat(c.disciplina).map(limpa).filter(Boolean))]; multis["Disciplina"] = arr; props["Disciplina"] = JSON.stringify(arr); }
+  if (c.prazo) { const d = String(c.prazo).trim(); if (!DATA_RE.test(d)) throw new Error("prazo precisa estar no formato AAAA-MM-DD."); props["date:Prazo:start"] = d; props["date:Prazo:is_datetime"] = 0; }
+  return { props, selects, multis };
+}
+const ETAPAS = ["Briefing", "Ideação", "Produção", "Revisão", "Entregue", "Pausado"];
+const DISC_PROJ = ["Identidade visual", "Editorial", "Embalagem", "Digital/UI", "Motion", "Ilustração", "Campanha", "Sinalização", "Outro"];
+const CAMPOS_PROJ = {
+  projeto: { type: "string", description: "Cliente — o que é" }, cliente: { type: "string" },
+  etapa: { type: "string", enum: ETAPAS }, disciplina: { type: "array", items: { type: "string", enum: DISC_PROJ } },
+  entregaveis: { type: "string" }, prazo: { type: "string", description: "AAAA-MM-DD" },
+  proximo_passo: { type: "string" }, resumo: { type: "string" },
+};
+function ferramentasProjeto(passo) {
+  return [
+    {
+      name: "buscar_projetos",
+      description: "Lista ou busca projetos de clientes no banco Projetos. Sem texto, lista todos (use abertos: true para tirar os Entregues). Para ver tudo de um projeto, use ler_pagina com o url.",
+      inputSchema: { type: "object", properties: { texto: { type: "string" }, abertos: { type: "boolean" } } },
+      async execute(i) {
+        passo("Consultando seus projetos");
+        let its = await carregarProjetos(false);
+        if (i.abertos) its = its.filter((x) => x.etapa !== "Entregue");
+        const q = norm(i.texto || "");
+        if (q) its = its.filter((x) => norm([x.projeto, x.cliente, x.resumo, ...x.disciplina].join(" ")).includes(q) || q.split(/\s+/).filter((t) => t.length > 2).some((t) => norm(x.projeto + " " + x.cliente).includes(t)));
+        return { total: its.length, projetos: its.slice(0, 15).map(resumoProjeto) };
+      },
+    },
+    {
+      name: "salvar_projeto",
+      description: "Cria um projeto no banco Projetos, com propriedades e corpo em Markdown (Briefing, Perguntas ao cliente, Caminhos criativos, Decisões, Feedback do cliente, Histórico). Recusa se já existir projeto com o mesmo nome.",
+      inputSchema: { type: "object", properties: { ...CAMPOS_PROJ, corpo: { type: "string" } }, required: ["projeto", "corpo"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo(`Criando o projeto “${String(c.projeto).slice(0, 60)}”`);
+        const dup = (await carregarProjetos(false)).find((x) => norm(x.projeto) === norm(c.projeto));
+        if (dup) throw new Error(`Já existe: “${dup.projeto}” (${dup.url}). Use atualizar_projeto.`);
+        const { corpo, ...resto } = c;
+        const { props, selects, multis } = propsProjeto({ etapa: "Briefing", ...resto });
+        await garantirOpcoes(PROJ, PROJ_ID, multis, selects, ["Disciplina"]);
+        let r;
+        try { r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: PROJ_ID }, pages: [{ properties: props, content: String(corpo || "").slice(0, 90000) }], allow_async: false }); }
+        catch (e) { throw erroMcp(e); }
+        projetos = null;
+        return { salvo: true, url: urlNotion(r) };
+      }),
+    },
+    {
+      name: "atualizar_projeto",
+      description: "Atualiza um projeto: propriedades (etapa, próximo passo, prazo...), liga referências da Biblioteca (urls, somadas às que já existem) e acrescenta texto em uma seção do corpo (por exemplo uma decisão, um feedback, caminhos criativos ou uma linha de histórico).",
+      inputSchema: { type: "object", properties: { url: { type: "string" }, ...CAMPOS_PROJ, referencias: { type: "array", items: { type: "string" }, description: "urls de itens da Biblioteca Orla" }, secao: { type: "string", enum: ["Briefing", "Perguntas ao cliente", "Caminhos criativos", "Decisões", "Feedback do cliente", "Histórico"] }, acrescentar: { type: "string", description: "Markdown a acrescentar logo abaixo do título da seção" } }, required: ["url"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Atualizando o projeto no Notion");
+        const { url, referencias, secao, acrescentar, ...resto } = c;
+        const { props, selects, multis } = propsProjeto(resto);
+        if (referencias?.length) {
+          const atual = (await carregarProjetos(false)).find((x) => x.url === url);
+          props["Referências"] = JSON.stringify([...new Set([...(atual?.refs || []), ...referencias.filter((u) => /^https:\/\//.test(u))])]);
+        }
+        if (!Object.keys(props).length && !acrescentar) throw new Error("Nada para atualizar.");
+        if (Object.keys(props).length) {
+          await garantirOpcoes(PROJ, PROJ_ID, multis, selects, ["Disciplina"]);
+          try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "update_properties", properties: props }); }
+          catch (e) { throw erroMcp(e); }
+        }
+        if (acrescentar) {
+          const base = { page_id: String(url), command: "insert_content", content: String(acrescentar).slice(0, 60000), allow_async: false };
+          try { await mcp.callTool(NOTION, "notion-update-page", { ...base, position: secao ? { type: "after_content", anchor: "## " + secao } : { type: "end" } }); }
+          catch (e) {
+            try { await mcp.callTool(NOTION, "notion-update-page", { ...base, content: (secao ? `## ${secao}\n\n` : "") + base.content, position: { type: "end" } }); }
+            catch (e2) { throw erroMcp(e2); }
+          }
+        }
+        projetos = null;
+        return { atualizado: true };
+      }),
+    },
+  ];
+}
+
 /* ---------- caderno da Orla e pesquisa ---------- */
 let caderno = null;
 async function lerCaderno(forcar) {
@@ -886,16 +998,17 @@ function ferramentasAprender(passo) {
   const fs = [
     {
       name: "buscar_acervo",
-      description: "Busca de uma vez no acervo interno da designer: Biblioteca Orla (referências), Estudos e Caderno da Orla. É a primeira fonte para qualquer pedido de conteúdo. Devolve itens compactos (com url) e as linhas do Caderno que tocam no assunto. Use ler_estudo para abrir um estudo.",
+      description: "Busca de uma vez no acervo interno da designer: Biblioteca Orla (referências), Estudos, Projetos e Caderno da Orla. É a primeira fonte para qualquer pedido de conteúdo. Devolve itens compactos (com url) e as linhas do Caderno que tocam no assunto. Use ler_pagina para abrir um estudo.",
       inputSchema: { type: "object", properties: { texto: { type: "string", description: "Termos-chave do pedido" } }, required: ["texto"] },
       async execute(i) {
         if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
         passo("Consultando seu acervo");
         const q = String(i.texto || "");
-        const [bib, est, cad] = await Promise.all([
+        const [bib, est, cad, prj] = await Promise.all([
           carregarBiblioteca(false).catch(() => []),
           carregarEstudos(false).catch(() => []),
           lerCaderno(false).catch(() => ""),
+          carregarProjetos(false).catch(() => []),
         ]);
         const termos = norm(q).split(/[^a-z0-9#]+/).filter((t) => t.length > 2).map(raiz);
         const linhas = termos.length ? String(cad).split("\n").filter((l) => /^\s*[-*]/.test(l) && termos.some((t) => norm(l).includes(t))).slice(0, 8).map((l) => l.trim().slice(0, 300)) : [];
@@ -903,8 +1016,9 @@ function ferramentasAprender(passo) {
           biblioteca: buscar(bib, q).slice(0, 5).map(resumoItem),
           estudos: buscarEstudos(est, q).slice(0, 5).map(resumoEstudo),
           caderno: linhas,
+          projetos: termos.length ? prj.filter((x) => termos.some((t) => norm([x.projeto, x.cliente, x.resumo].join(" ")).includes(t))).slice(0, 3).map(resumoProjeto) : [],
         };
-        if (!out.biblioteca.length && !out.estudos.length && !out.caderno.length) out.nada = "Nada no acervo sobre isso. Se precisar de fonte, use pesquisar_na_web.";
+        if (!out.biblioteca.length && !out.estudos.length && !out.caderno.length && !out.projetos.length) out.nada = "Nada no acervo sobre isso. Se precisar de fonte, use pesquisar_na_web.";
         return out;
       },
     },
@@ -1045,7 +1159,7 @@ function msgSample(e) {
   if (c === "empty_completion") return "A Orla não respondeu nada. Tente reformular.";
   return "A resposta foi interrompida. Tente de novo.";
 }
-const PESADO = /\b(critic|crític|revis|avali|analis|anális|ideia|ideaç|conceito|briefing|projeto|usabilidad|acessibil|pesquis|quiz|explic|ensin|trilha|estud|compar|estratég|naming|nome)/i;
+const PESADO = /\b(critic|crític|revis|avali|analis|anális|ideia|ideaç|conceito|briefing|projeto|cliente|caminho|usabilidad|acessibil|pesquis|quiz|explic|ensin|trilha|estud|compar|estratég|naming|nome)/i;
 function nivelModelo(texto, anexos) {
   if (/^\s*!/.test(texto)) return "complex";
   if (anexos || texto.length > 280 || PESADO.test(texto)) return "default";
@@ -1095,7 +1209,12 @@ async function enviar() {
   };
   if (imgs.length) opts.images = imgs;
   opts.modelTier = nivelModelo(msg.t, imgs.length + docsF.length);
-  if (limites?.tools && mcp) opts.tools = [...ferramentas(passo), ...ferramentasEstudo(passo), ...ferramentasAprender(passo)];
+  if (limites?.tools && mcp) {
+    let fs = [...ferramentasAprender(passo), ...ferramentasProjeto(passo), ...ferramentas(passo), ...ferramentasEstudo(passo)];
+    const max = limites.tools.maxCount;
+    if (max && fs.length > max) { const corte = ["reorganizar_caderno", "buscar_no_notion", "registrar_no_perfil", "ler_perfil", "atualizar_referencia"]; for (const n of corte) { if (fs.length <= max) break; fs = fs.filter((f) => f.name !== n); } fs = fs.slice(0, max); }
+    opts.tools = fs;
+  }
   try {
     const r = await sample(turnos(), opts);
     passos.textContent = ""; pintarMd(md, r.text);

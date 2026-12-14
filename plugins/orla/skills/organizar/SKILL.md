@@ -1,11 +1,11 @@
 ---
 name: organizar
-description: Junta e organiza o que o profissional guarda espalhado (WhatsApp, bloco de notas, Notion, prints, listas de links, sites) e acha depois o que ele precisa. Use quando ele colar ou mandar um monte de anotações e links misturados, uma conversa exportada, pedir para organizar o que tem, ou perguntar "onde está aquela referência/anotação de...", mesmo com descrição vaga.
+description: Junta e organiza o que o designer guarda espalhado (WhatsApp, bloco de notas, Notion, prints, listas de links, sites) e acha depois o que ele precisa. Use quando ele colar ou mandar um monte de anotações e links misturados, uma conversa exportada, pedir para organizar o que tem, ou perguntar "onde está aquela referência/anotação de...", mesmo com descrição vaga.
 ---
 
 # Organizar e encontrar
 
-Este é o trabalho principal da Orla: o profissional estuda e salva coisas em muitos lugares e depois não acha. A Orla junta tudo no acervo (Biblioteca Orla para referências, Estudos para estudo) e encontra quando ele precisar.
+Este é o trabalho principal da Orla: o designer estuda e salva coisas em muitos lugares e depois não acha. A Orla junta tudo no acervo (Biblioteca Orla para referências, Estudos para estudo) e encontra quando ele precisar.
 
 Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade). Para salvar, siga as habilidades `biblioteca` (referências) e `estudo` (estudos).
 
@@ -22,7 +22,7 @@ Material que pode chegar: texto colado do bloco de notas, conversa exportada do 
 Regras:
 - Nunca apague nem altere o material de origem (a nota, a conversa, a página original). A Orla copia para o acervo.
 - Lote grande (mais de uns 20 itens): faça por partes, confirmando cada parte.
-- Não guarde dados pessoais de terceiros que aparecerem na conversa (telefones, nomes de clientes, valores) sem o profissional pedir.
+- Não guarde dados pessoais de terceiros que aparecerem na conversa (telefones, nomes de clientes, valores) sem o designer pedir.
 
 ## Encontrar
 
