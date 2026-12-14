@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@theme {
+  --color-papel: #f5f2ec;
+  --color-papel-2: #ece7de;
+  --color-tinta: #191816;
+  --color-tinta-2: #3b3833;
+  --color-cinza: #77726a;
+  --color-linha: #dcd6cb;
+  --color-destaque: #d8532b;
+  --color-destaque-suave: #f6dfd4;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-serifa: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-destaque-suave);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-destaque);
+  outline-offset: 2px;
+}
+
+/* Texto vindo da Orla (markdown) */
+.prosa {
+  line-height: 1.65;
+  font-size: 0.975rem;
+  color: var(--color-tinta-2);
+  overflow-wrap: anywhere;
+}
+.prosa > * + * {
+  margin-top: 0.85em;
+}
+.prosa h1,
+.prosa h2,
+.prosa h3 {
+  font-family: var(--font-serifa);
+  color: var(--color-tinta);
+  line-height: 1.2;
+  margin-top: 1.4em;
+}
+.prosa h1 {
+  font-size: 1.75rem;
+}
+.prosa h2 {
+  font-size: 1.5rem;
+}
+.prosa h3 {
+  font-size: 1.25rem;
+}
+.prosa > :first-child {
+  margin-top: 0;
+}
+.prosa strong {
+  color: var(--color-tinta);
+  font-weight: 600;
+}
+.prosa a {
+  color: var(--color-destaque);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prosa ul,
+.prosa ol {
+  padding-left: 1.3em;
+}
+.prosa ul {
+  list-style: disc;
+}
+.prosa ol {
+  list-style: decimal;
+}
+.prosa li + li {
+  margin-top: 0.3em;
+}
+.prosa li::marker {
+  color: var(--color-cinza);
+}
+.prosa blockquote {
+  border-left: 2px solid var(--color-destaque);
+  padding-left: 1em;
+  color: var(--color-cinza);
+}
+.prosa code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-papel-2);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+.prosa pre {
+  background: var(--color-papel-2);
+  padding: 1em;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.prosa pre code {
+  background: none;
+  padding: 0;
+}
+.prosa hr {
+  border-color: var(--color-linha);
+}
+.prosa table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.prosa th,
+.prosa td {
+  border-bottom: 1px solid var(--color-linha);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+.prosa th {
+  font-weight: 600;
+  color: var(--color-tinta);
+  border-bottom-color: var(--color-tinta);
+}
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.pulsar {
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulsar {
+    animation: none;
+  }
+}
