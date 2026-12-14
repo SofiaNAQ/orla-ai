@@ -2,6 +2,10 @@
 
 Parceira criativa para designers. A Orla organiza referências, analisa briefings, projetos e usabilidade, ajuda a gerar ideias e ensina com perguntas e quizzes. Ela **auxilia, não substitui** o designer.
 
+## Usar no Claude Code na web (mais simples)
+
+Abra uma conversa nova em claude.ai/code com o repositório `sofianaq/orla-ai`. A Orla já começa ativa: as habilidades carregam pela pasta `.claude/skills/` e o `CLAUDE.md` deixa a Orla como persona da conversa. Basta ter o conector do Notion ligado na sua conta.
+
 ## O que ela faz
 
 | Skill | Para quê | Exemplo de pedido |

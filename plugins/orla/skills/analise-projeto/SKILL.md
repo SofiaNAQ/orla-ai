@@ -5,7 +5,7 @@ description: Faz crítica construtiva de um projeto de design em andamento ou fi
 
 # Análise de projeto
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 A crítica é como a de uma colega sênior numa mesa de revisão: honesta, específica, gentil e útil.
 

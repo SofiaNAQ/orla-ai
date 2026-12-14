@@ -5,7 +5,7 @@ description: Analisa briefings de design: extrai objetivos, público, entregáve
 
 # Análise de briefing
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 ## Estrutura
 

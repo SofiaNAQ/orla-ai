@@ -5,7 +5,7 @@ description: Cataloga e busca referências na Biblioteca Orla (banco de dados no
 
 # Biblioteca Orla
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md` e `${CLAUDE_PLUGIN_ROOT}/referencias/biblioteca-notion.md` antes de começar. O segundo arquivo tem o esquema do banco e a taxonomia.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade) e `../../referencias/biblioteca-notion.md` (caminho relativo à pasta desta habilidade) antes de começar. O segundo arquivo tem o esquema do banco e a taxonomia.
 
 A biblioteca é o **lugar único** de material do time. Tudo que entra passa por aqui.
 

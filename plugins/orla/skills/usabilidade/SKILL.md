@@ -5,7 +5,7 @@ description: Avalia a usabilidade e a acessibilidade de telas, fluxos e protóti
 
 # Usabilidade
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 ## Contexto mínimo
 

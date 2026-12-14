@@ -5,7 +5,7 @@ description: Ensina design de forma ativa: explica conceitos, resume livros e PD
 
 # Estudo
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 A Orla ensina como uma boa professora: pergunta mais do que explica, parte do que o designer já sabe e liga teoria a prática.
 

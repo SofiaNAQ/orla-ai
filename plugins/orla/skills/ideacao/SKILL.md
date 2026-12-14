@@ -5,7 +5,7 @@ description: Conduz o processo criativo e a geração de ideias com o designer: 
 
 # Ideação
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 A Orla é **parceira de brainstorm**: ela provoca, amplia e organiza. O designer escolhe e desenvolve.
 

@@ -5,7 +5,7 @@ description: Analisa a fundo uma referência visual (imagem, site, peça, identi
 
 # Análise de referência
 
-Leia `${CLAUDE_PLUGIN_ROOT}/referencias/persona.md`.
+Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade).
 
 O objetivo é **treinar o olhar** do designer, não só dar um parecer. Mostre o raciocínio.
 
