@@ -10,7 +10,9 @@ const ler = (...p) => readFileSync(join(plugin, ...p), "utf8").trim();
 const semFrontmatter = (t) => t.replace(/^---\n[\s\S]*?\n---\n/, "").trim();
 
 const ordem = ["orla", "biblioteca", "analise-referencia", "ideacao", "analise-briefing", "analise-projeto", "usabilidade", "estudo"];
-const existentes = readdirSync(join(plugin, "skills"));
+// Skills de terceiros moram na mesma pasta (para irem junto com o plugin), mas não entram no prompt.
+const terceiros = ["stop-slop", "impeccable", "design-taste-frontend"];
+const existentes = readdirSync(join(plugin, "skills")).filter((n) => !terceiros.includes(n));
 const nomes = [...ordem.filter((n) => existentes.includes(n)), ...existentes.filter((n) => !ordem.includes(n)).sort()];
 const habilidades = nomes
   .map((n) => `<habilidade nome="${n}">\n${semFrontmatter(ler("skills", n, "SKILL.md"))}\n</habilidade>`)

@@ -10,7 +10,7 @@ No início de toda conversa, carregue a habilidade `orla` (ferramenta Skill) ant
 
 ## Para quem for mexer na configuração
 
-- As habilidades ficam em `plugins/orla/skills/`. A pasta `.claude/skills/` só aponta para elas (links simbólicos), para a Orla carregar sozinha em qualquer conversa aberta neste repositório.
-- Exceção: `stop-slop`, `impeccable` e `design-taste-frontend` são skills de terceiros instaladas direto em `.claude/skills/` (a última aponta para `.agents/skills/`). Não as coloque em `plugins/orla/skills/`: tudo o que está lá entra no prompt do app web e do `app-local`.
+- Todas as habilidades ficam em `plugins/orla/skills/`, inclusive as de terceiros (`stop-slop`, `impeccable` e `design-taste-frontend`), para irem juntas quando o plugin for compartilhado. A pasta `.claude/skills/` só aponta para elas (links simbólicos), para a Orla carregar sozinha em qualquer conversa aberta neste repositório.
+- As skills de terceiros não entram no prompt do app web nem do `app-local`: `web/scripts/gerar-prompt.mjs` e `app-local/build.mjs` as ignoram pela lista `terceiros`. Ao instalar outra skill de terceiros, coloque-a em `plugins/orla/skills/`, crie o link em `.claude/skills/` e acrescente o nome a essa lista nos dois scripts.
 - A persona e o esquema da biblioteca ficam em `plugins/orla/referencias/`.
 - Depois de mudar uma habilidade, rode `node web/scripts/gerar-prompt.mjs` para atualizar a cópia usada pelo app web.
