@@ -209,6 +209,7 @@ const DS_ID = "436ce326-d66f-8156-9f6d-000b7e70a47a";
 const EST = "collection://436ce326-d66f-81e1-b01b-000bb167c8ee";
 const EST_ID = "436ce326-d66f-81e1-b01b-000bb167c8ee";
 const PERFIL = "436ce326d66f810cbd88eaffbdee4f35";
+const CADERNO = "436ce326d66f81f2a501d6015827c3ea";
 const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -841,12 +842,99 @@ function ferramentasEstudo(passo) {
 }
 const limpaLinha = (s) => String(s).replace(/\s+/g, " ").trim().slice(0, 500);
 
+/* ---------- caderno da Orla e pesquisa ---------- */
+let caderno = null;
+async function lerCaderno(forcar) {
+  if (caderno !== null && !forcar) return caderno;
+  if (!mcp) return "";
+  try {
+    const t = await lerPagina(CADERNO, 40000);
+    const m = t.match(/<content>([\s\S]*?)<\/content>/);
+    caderno = (m ? m[1] : t).trim();
+  } catch { caderno = ""; }
+  return caderno;
+}
+const SECOES = {
+  "Como trabalhar com a designer": "Preferências, jeito de falar",
+  "O que aprendi": "Conhecimento consolidado, curto",
+  "Fontes em que confio": "Sites, revistas, pesquisadores",
+  "Dúvidas em aberto": "O que ainda não está claro",
+};
+async function inserirNoCaderno(secao, ancora, linha) {
+  const corpo = { page_id: CADERNO, command: "insert_content", content: "- " + limpaLinha(linha), allow_async: false };
+  try { await mcp.callTool(NOTION, "notion-update-page", { ...corpo, position: { type: "after_content", anchor: ancora } }); }
+  catch (e) {
+    try { await mcp.callTool(NOTION, "notion-update-page", { ...corpo, position: { type: "after_content", anchor: "## " + secao } }); }
+    catch (e2) { throw erroMcp(e2); }
+  }
+}
+function ferramentasAprender(passo) {
+  const fs = [
+    {
+      name: "anotar_no_caderno",
+      description: "Anota no Caderno da Orla algo que você aprendeu, sem pedir licença: uma correção ou preferência da designer, uma ideia consolidada de um estudo ou pesquisa (com a fonte), uma fonte boa ou uma dúvida. Também registra a mudança no Registro de mudanças. Um item curto por chamada.",
+      inputSchema: { type: "object", properties: { secao: { type: "string", enum: Object.keys(SECOES) }, texto: { type: "string", description: "Um item curto, com a fonte entre parênteses quando houver" }, por_que: { type: "string", description: "Motivo em poucas palavras, para o Registro de mudanças" } }, required: ["secao", "texto", "por_que"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        if (!SECOES[c.secao]) throw new Error("Seção inválida.");
+        passo("Anotando no Caderno da Orla");
+        await inserirNoCaderno(c.secao, SECOES[c.secao], c.texto);
+        await inserirNoCaderno("Registro de mudanças", "Mais recente primeiro. Formato: data — o que mudou", `${hoje()} — ${c.secao}: ${String(c.texto).slice(0, 120)} — ${c.por_que}`);
+        caderno = null;
+        return { anotado: true };
+      }),
+    },
+    {
+      name: "reorganizar_caderno",
+      description: "Reescreve o Caderno da Orla inteiro para consolidar (juntar repetidos, cortar o que ficou velho). Use só quando o Caderno estiver longo, depois de lê-lo no começo da conversa. O conteúdo novo precisa manter as cinco seções (## Como trabalhar com a designer, ## O que aprendi, ## Fontes em que confio, ## Dúvidas em aberto, ## Registro de mudanças), manter tudo o que a designer escreveu e ganhar uma linha no Registro de mudanças.",
+      inputSchema: { type: "object", properties: { conteudo: { type: "string", description: "A página inteira em Markdown, sem o título" } }, required: ["conteudo"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        const t = String(c.conteudo || "");
+        const faltam = [...Object.keys(SECOES), "Registro de mudanças"].filter((h) => !t.includes("## " + h));
+        if (faltam.length) throw new Error("Faltam seções: " + faltam.join(", ") + ". Nada foi mudado.");
+        const antes = await lerCaderno(true);
+        if (antes && t.length < antes.length * 0.4) throw new Error("O texto novo ficou curto demais em relação ao atual. Corte menos. Nada foi mudado.");
+        passo("Reorganizando o Caderno da Orla");
+        try { await mcp.callTool(NOTION, "notion-update-page", { page_id: CADERNO, command: "replace_content", new_str: t.slice(0, 60000), allow_async: false }); }
+        catch (e) { throw erroMcp(e); }
+        caderno = null;
+        return { reorganizado: true };
+      }),
+    },
+  ];
+  if (limites?.webSearch) fs.push({
+    name: "pesquisar_na_web",
+    description: "Pesquisa na internet em acervos, revistas, artigos acadêmicos e fóruns, do Brasil e de fora, e devolve um resumo com as fontes (links). Escreva a pergunta de forma específica e sem dados pessoais da designer ou de clientes.",
+    inputSchema: { type: "object", properties: { pergunta: { type: "string" }, foco: { type: "string", description: "Opcional: acadêmico, usabilidade, revistas de design, fóruns, Brasil..." } }, required: ["pergunta"] },
+    async execute(i) {
+      passo("Pesquisando na internet");
+      const pedido = `Pesquise na web, para uma designer brasileira, sobre: ${String(i.pergunta).slice(0, 600)}${i.foco ? `\nFoco: ${String(i.foco).slice(0, 200)}` : ""}
+
+Use fontes nacionais e internacionais: periódicos e anais (SciELO, CAPES, Estudos em Design, InfoDesign, P&D Design, Google Acadêmico, Design Studies, ACM CHI), normas e guias (W3C/WCAG, Nielsen Norman Group, Baymard), revistas e acervos de design (Eye, AIGA Eye on Design, It's Nice That, Smashing Magazine, Fonts In Use, ADG Brasil) e fóruns (Reddit de design, TypeDrawers, UX Stack Exchange), conforme o tema.
+
+Responda em português do Brasil, em até 350 palavras:
+- O que as fontes dizem, em tópicos curtos, cada um com o link de onde veio.
+- Para cada fonte: tipo (artigo acadêmico, norma, revista, fórum) e ano.
+- Onde as fontes discordam.
+Fórum é opinião de quem trabalha: diga isso. Não invente links nem autores.`;
+      let r;
+      try { r = await sample(pedido, { webSearch: true, cache: false }); }
+      catch (e) { return { erro: e?.code === "rate_limited" ? "Limite de uso atingido; tente mais tarde." : "A pesquisa na web não está disponível agora." }; }
+      const fontes = (r.sources || []).filter((f) => /^https?:\/\//i.test(f.url || "")).slice(0, 12).map((f) => ({ url: f.url, titulo: String(f.title || "").slice(0, 160) }));
+      return { resposta: String(r.text || "").slice(0, 8000), fontes };
+    },
+  });
+  return fs;
+}
+
 /* ---------- conversa com a Orla ---------- */
 function hoje() { const d = new Date(); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }); }
 function turnos() {
   const ms = atual.msgs.slice(-40);
   while (ms.length && ms[0].r !== "u") ms.shift();
-  const out = [{ role: "user", content: `${PROMPT}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
+  const cad = caderno ? `\n\n<caderno-da-orla>\n${caderno}\n</caderno-da-orla>\nO Caderno acima é o que você aprendeu nas conversas anteriores. Siga-o.` : "";
+  const out = [{ role: "user", content: `${PROMPT}${cad}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
   ms.forEach((m, i) => {
     let c = m.t;
     if (m.r === "u" && m.docs?.length) c += i === ms.length - 1 ? docsTurno : `\n\n[Esta mensagem tinha os arquivos ${m.docs.map((d) => "“" + d.nome + "”").join(", ")}; o texto deles não está mais aqui. Se precisar, consulte o que foi salvo nos Estudos.]`;
@@ -902,6 +990,7 @@ async function enviar() {
       docsTurno += `\n\n<arquivo nome="${(f.name || "documento").replace(/"/g, "'")}"${paginas ? ` paginas="${paginas}"` : ""}>\n${t.slice(0, max)}${t.length > max ? "\n[…cortado aqui: o arquivo é longo demais para uma mensagem. Peça o restante por partes.]" : ""}\n</arquivo>`;
     } catch (e) { docsTurno += `\n\n[Não consegui ler “${f.name}”: ${e.message || "erro"}]`; }
   }
+  if (caderno === null && mcp) { passo("Lendo o Caderno da Orla"); await lerCaderno(false); }
   passo("Pensando");
   ctl = new AbortController();
   let ultimo = "", agendado = false;
@@ -914,7 +1003,7 @@ async function enviar() {
     },
   };
   if (imgs.length) opts.images = imgs;
-  if (limites?.tools && mcp) opts.tools = [...ferramentas(passo), ...ferramentasEstudo(passo)];
+  if (limites?.tools && mcp) opts.tools = [...ferramentas(passo), ...ferramentasEstudo(passo), ...ferramentasAprender(passo)];
   try {
     const r = await sample(turnos(), opts);
     passos.textContent = ""; pintarMd(md, r.text);

@@ -2,7 +2,7 @@
 
 É o que a Orla aprende. Fica na página **"Orla AI"** do Notion, no banco **"Estudos"**, ao lado da página **"Perfil de estudo"**. A Biblioteca Orla guarda referências visuais. Estudos guarda conhecimento: anotações, livros, capítulos, artigos, aulas, vídeos e palestras.
 
-A Orla não muda o próprio modelo. Ela "aprende" assim: guarda cada material de forma organizada, consulta esse material antes de explicar ou ensinar e registra no Perfil de estudo o que o designer já domina. Diga isso com essas palavras se o designer perguntar como ela aprende.
+A Orla aprende assim: guarda cada material de forma organizada, consulta esse material antes de explicar ou ensinar, registra no Perfil de estudo o que o designer já domina e reescreve o **Caderno da Orla** com o que aprendeu (com estudos, correções e pesquisas na internet). O Caderno é lido no começo de toda conversa, então o jeito dela de trabalhar muda de uma conversa para a outra. Regras em `aprendizado.md`.
 
 ## Referência ou estudo?
 
