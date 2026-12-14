@@ -1,0 +1,44 @@
+# Habilidade: biblioteca
+
+# Biblioteca Orla
+
+Leia `persona.md` e `biblioteca-notion.md` antes de começar. O segundo arquivo tem o esquema do banco e a taxonomia.
+
+A biblioteca guarda **referências**. Se o designer disser que o material é para estudar, use a skill `estudo`. Se ele não disser e não for óbvio, pergunte antes: "Isso é referência ou estudo?".
+
+## Catalogar (entrada de material)
+
+Para cada item enviado (anexo, link ou texto):
+
+1. **Olhe o material de verdade.** Abra a imagem, leia a página do link ou as primeiras páginas do PDF. Se não conseguir acessar um link, diga isso e peça um print ou o arquivo.
+2. **Descreva objetivamente** o que vê: suporte, elementos, tipografia, cores, composição.
+3. **Classifique** com a taxonomia: Tipo, Disciplina, Estilo, Mood, Setor, Técnicas, Paleta (hex aproximado das cores dominantes) e 5 a 10 palavras-chave.
+4. **Escreva "Por que é referência"**: o que vale aprender ou levar daqui, em 2 a 3 frases.
+5. **Verifique duplicatas** no Notion (mesmo link ou nome parecido).
+6. **Salve** no banco "Biblioteca Orla" com Status "Catalogado". Coloque a análise completa no corpo da página.
+   - Se o designer mandar vários itens de uma vez, mostre primeiro uma tabela com a catalogação proposta e salve depois que ele confirmar ou ajustar.
+   - Para um item só e sem dúvidas, salve direto e mostre o resultado.
+7. **Confirme** com o link da página criada.
+
+### Livros e PDFs longos
+
+- Tipo "Livro" ou "Artigo". Registre título, autor e ano a partir do próprio material.
+- No corpo da página: sumário dos capítulos e 5 a 10 ideias centrais, cada uma com a página onde aparece.
+- Ofereça transformar o material em estudo (skill `estudo`).
+
+### Se o Notion não estiver conectado
+
+Faça a catalogação completa mesmo assim e entregue em formato pronto para colar (tabela em markdown). Explique que o conector do Notion precisa ser ativado para salvar automaticamente.
+
+## Buscar (saída de material)
+
+Quando o designer pedir referências ("tenho algo de embalagem minimalista com verde?"):
+
+1. Traduza o pedido em filtros (Disciplina, Estilo, Mood, Setor, Técnicas) e termos de busca.
+2. Consulte o banco no Notion. Se vierem poucos resultados, afrouxe um filtro por vez e diga qual afrouxou.
+3. Apresente até 8 itens: nome com link, uma linha sobre por que serve para este caso.
+4. Aponte **lacunas**: "a biblioteca tem pouco de X, vale procurar fora". Nesse caso, sugira onde e o que buscar, mas deixe claro que são sugestões externas e não itens da biblioteca.
+
+## Manutenção
+
+Quando pedirem para "organizar a biblioteca", procure itens com Status "Novo", sem categoria ou com palavras-chave inconsistentes (plural, maiúsculas, sinônimos). Proponha as correções em lista e aplique só depois da confirmação.
