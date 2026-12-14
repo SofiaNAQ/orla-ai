@@ -73,6 +73,7 @@ section{flex:1;min-height:0}
 .previas:empty{display:none}
 .previas figure{margin:0 0 6px;position:relative}
 .previas img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
+.previas .doc{height:64px;max-width:200px;border-radius:10px;background:var(--painel);display:flex;align-items:center;padding:0 12px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .previas button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:14px;line-height:1}
 .campo{display:flex;align-items:flex-end;gap:8px}
 textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 6px;max-height:200px;outline:none}
@@ -169,8 +170,8 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
         <div class="caixa">
           <div class="previas" id="previas"></div>
           <div class="campo">
-            <button class="clip" id="clip" type="button" aria-label="Anexar imagens">Imagem</button>
-            <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+            <button class="clip" id="clip" type="button" aria-label="Anexar imagens, PDF ou texto">Anexar</button>
+            <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md,.txt" multiple hidden>
             <textarea id="texto" rows="1" placeholder="Escreva, cole um link ou solte imagens aqui"></textarea>
             <button class="enviar" id="enviar" type="submit">Enviar</button>
             <button class="parar" id="parar" type="button" hidden>Parar</button>
@@ -198,11 +199,16 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
 {
 const PROMPT = /*ORLA_PROMPT*/"";
 const DS = "collection://436ce326-d66f-8156-9f6d-000b7e70a47a";
 const DS_ID = "436ce326-d66f-8156-9f6d-000b7e70a47a";
+const EST = "collection://436ce326-d66f-81e1-b01b-000bb167c8ee";
+const EST_ID = "436ce326-d66f-81e1-b01b-000bb167c8ee";
+const PERFIL = "436ce326d66f810cbd88eaffbdee4f35";
 const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -210,7 +216,7 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const ONDA = '<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 8c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#ff6a4d" stroke-width="3.4" stroke-linecap="round"/><path d="M1 17c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#8fd3d6" stroke-width="3.4" stroke-linecap="round"/></svg>';
 
 let sample = null, mcp = null, db = null, uid = null, limites = null;
-let conversas = [], atual = null, anexos = [], ctl = null, ocupado = false;
+let conversas = [], atual = null, anexos = [], ctl = null, ocupado = false, docsTurno = "";
 let biblioteca = null, carregando = null;
 let fila = Promise.resolve();
 const emFila = (fn) => { const p = fila.then(fn, fn); fila = p.catch(() => {}); return p; };
@@ -309,7 +315,10 @@ async function salvarConversa() {
 function bolhaUsuario(m) {
   const d = document.createElement("div"); d.className = "msg u";
   d.textContent = m.t;
-  if (m.imgs) { const s = document.createElement("small"); s.textContent = m.imgs === 1 ? "1 imagem anexada" : `${m.imgs} imagens anexadas`; d.append(s); }
+  const partes = [];
+  if (m.imgs) partes.push(m.imgs === 1 ? "1 imagem" : `${m.imgs} imagens`);
+  for (const doc of m.docs || []) partes.push(doc.nome);
+  if (partes.length) { const s = document.createElement("small"); s.textContent = "Anexos: " + partes.join(", "); d.append(s); }
   return d;
 }
 function bolhaOrla(texto) {
@@ -329,26 +338,52 @@ function renderMsgs() {
 
 /* ---------- anexos ---------- */
 const TIPOS_IMG = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const ehDoc = (f) => f.type === "application/pdf" || /^text\/(plain|markdown)$/.test(f.type) || /\.(pdf|txt|md)$/i.test(f.name || "");
 function adicionarArquivos(lista) {
   const max = limites?.images?.maxCount ?? 5;
   for (const f of lista) {
-    if (!TIPOS_IMG.includes(f.type)) { aviso("Só imagens JPG, PNG, WebP ou GIF. Para PDF ou site, cole o link."); continue; }
-    if (anexos.length >= max) { aviso(`Até ${max} imagens por mensagem.`); break; }
-    anexos.push({ f, url: URL.createObjectURL(f) });
+    if (ehDoc(f)) {
+      if (anexos.filter((a) => a.tipo === "doc").length >= 3) { aviso("Até 3 documentos por mensagem."); continue; }
+      if (f.size > 40 * 1024 * 1024) { aviso(`“${f.name}” passa de 40 MB. Mande por partes (capítulos).`); continue; }
+      anexos.push({ f, tipo: "doc" }); continue;
+    }
+    if (!TIPOS_IMG.includes(f.type)) { aviso("Aceito imagens (JPG, PNG, WebP, GIF), PDF e arquivos de texto. Para sites, cole o link."); continue; }
+    if (!limites?.images) { aviso("Esta tela não consegue enviar imagens."); continue; }
+    if (anexos.filter((a) => a.tipo === "img").length >= max) { aviso(`Até ${max} imagens por mensagem.`); continue; }
+    anexos.push({ f, tipo: "img", url: URL.createObjectURL(f) });
   }
   renderPrevias();
 }
 function renderPrevias() {
-  $("#previas").innerHTML = anexos.map((a, i) => `<figure><img src="${a.url}" alt="Imagem anexada ${i + 1}"><button type="button" data-i="${i}" aria-label="Remover imagem">×</button></figure>`).join("");
+  $("#previas").innerHTML = anexos.map((a, i) => `<figure>${a.tipo === "img" ? `<img src="${a.url}" alt="Imagem anexada ${i + 1}">` : `<span class="doc">${esc(a.f.name || "documento")}</span>`}<button type="button" data-i="${i}" aria-label="Remover anexo">×</button></figure>`).join("");
+}
+async function lerDocumento(f) {
+  if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name || "")) return { texto: await f.text(), paginas: 0 };
+  if (!window.pdfjsLib) throw new Error("O leitor de PDF não carregou. Recarregue a página.");
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+  const partes = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pg = await pdf.getPage(n);
+    const tc = await pg.getTextContent();
+    let linha = "", y = null, out = [];
+    for (const it of tc.items) {
+      const yy = it.transform ? Math.round(it.transform[5]) : y;
+      if (y !== null && yy !== y && linha) { out.push(linha); linha = ""; }
+      linha += it.str + (it.hasEOL ? "\n" : ""); y = yy;
+    }
+    if (linha) out.push(linha);
+    partes.push(`[página ${n}]\n` + out.join("\n").replace(/[ \t]+/g, " ").trim());
+  }
+  return { texto: partes.join("\n\n"), paginas: pdf.numPages };
 }
 $("#previas").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  const [a] = anexos.splice(+b.dataset.i, 1); URL.revokeObjectURL(a.url); renderPrevias();
+  const [a] = anexos.splice(+b.dataset.i, 1); if (a.url) URL.revokeObjectURL(a.url); renderPrevias();
 });
 $("#clip").addEventListener("click", () => $("#arquivo").click());
 $("#arquivo").addEventListener("change", (e) => { adicionarArquivos(e.target.files); e.target.value = ""; });
 $("#texto").addEventListener("paste", (e) => {
-  const fs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  const fs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/") || ehDoc(f));
   if (fs.length) { e.preventDefault(); adicionarArquivos(fs); }
 });
 const chat = $("#chat"), form = $("#form");
@@ -473,16 +508,14 @@ function buscar(itens, q, filtros = {}) {
   return out.map((x) => x[0]);
 }
 
-let esquema = null;
-async function lerEsquema() {
+async function lerEsquema(ds) {
   let r;
-  try { r = await mcp.callTool(NOTION, "notion-fetch", { id: DS }, { cache: false }); }
+  try { r = await mcp.callTool(NOTION, "notion-fetch", { id: ds }, { cache: false }); }
   catch (e) { throw erroMcp(e); }
   const t = textoDe(r);
   const m = t.match(/<data-source-state>\s*([\s\S]*?)\s*<\/data-source-state>/);
-  if (!m) throw new Error("Não consegui ler a estrutura da Biblioteca Orla no Notion.");
-  esquema = JSON.parse(m[1]).schema;
-  return esquema;
+  if (!m) throw new Error("Não consegui ler a estrutura do banco no Notion.");
+  return JSON.parse(m[1]).schema;
 }
 const MAPA = { nome: "Nome", tipo: "Tipo", disciplina: "Disciplina", estilo: "Estilo", mood: "Mood", setor: "Setor", tecnicas: "Técnicas", palavras_chave: "Palavras-chave", paleta: "Paleta", link: "Link", autor: "Autor/Estúdio", ano: "Ano", por_que: "Por que é referência", resumo: "Resumo da Orla", status: "Status" };
 const MULTI = ["disciplina", "estilo", "mood", "setor", "tecnicas", "palavras_chave"];
@@ -507,8 +540,8 @@ function propriedades(c) {
   }
   return { props, multis, selects };
 }
-async function garantirOpcoes(multis, selects) {
-  const sch = await lerEsquema();
+async function garantirOpcoes(ds, dsId, multis, selects, fixas = []) {
+  const sch = await lerEsquema(ds);
   for (const [nome, v] of Object.entries(selects)) {
     const ops = (sch[nome]?.options || []).map((o) => o.name);
     if (ops.length && !ops.includes(v)) throw new Error(`${nome} "${v}" não existe. Use um destes: ${ops.join(", ")}.`);
@@ -519,12 +552,12 @@ async function garantirOpcoes(multis, selects) {
     const existe = new Set(def.options.map((o) => o.name));
     const novas = vals.filter((v) => !existe.has(v));
     if (!novas.length) continue;
-    if (nome === "Disciplina") throw new Error(`Disciplina fora da lista: ${novas.join(", ")}. Use só: ${[...existe].join(", ")}.`);
+    if (fixas.includes(nome)) throw new Error(`${nome} fora da lista: ${novas.join(", ")}. Use só: ${[...existe].join(", ")}.`);
     const ops = def.options.map((o) => `'${limpa(o.name)}':${o.color || "default"}`).concat(novas.map((v) => `'${v}':default`));
     instr.push(`ALTER COLUMN "${nome}" SET MULTI_SELECT(${ops.join(", ")})`);
   }
   if (instr.length) {
-    try { await mcp.callTool(NOTION, "notion-update-data-source", { data_source_id: DS_ID, statements: instr.join("; ") }); }
+    try { await mcp.callTool(NOTION, "notion-update-data-source", { data_source_id: dsId, statements: instr.join("; ") }); }
     catch (e) { throw erroMcp(e); }
   }
 }
@@ -572,7 +605,7 @@ function ferramentas(passo) {
         const dup = itens.find((it) => (link && it.link.replace(/\/$/, "") === link) || norm(it.nome) === norm(c.nome));
         if (dup) throw new Error(`Já existe: “${dup.nome}” (${dup.url}). Use atualizar_referencia com esse url se quiser completar.`);
         const { props, multis, selects } = propriedades({ status: "Catalogado", ...c });
-        await garantirOpcoes(multis, selects);
+        await garantirOpcoes(DS, DS_ID, multis, selects, ["Disciplina"]);
         let r;
         try { r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: DS_ID }, pages: [{ properties: props }], allow_async: false }); }
         catch (e) { throw erroMcp(e); }
@@ -590,7 +623,7 @@ function ferramentas(passo) {
         const { url, ...resto } = c;
         const { props, multis, selects } = propriedades(resto);
         if (!Object.keys(props).length) throw new Error("Nenhum campo para atualizar.");
-        await garantirOpcoes(multis, selects);
+        await garantirOpcoes(DS, DS_ID, multis, selects, ["Disciplina"]);
         try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "update_properties", properties: props }); }
         catch (e) { throw erroMcp(e); }
         biblioteca = null;
@@ -600,14 +633,223 @@ function ferramentas(passo) {
   ];
 }
 
+/* ---------- estudos ---------- */
+let estudos = null, carregandoEst = null;
+const isoData = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const emDias = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoData(d); };
+function itemEstudo(row) {
+  const rev = campo(row, "date:Próxima revisão:start") ?? campo(row, "Próxima revisão");
+  return {
+    url: String(row?.url || ""), titulo: txt(campo(row, "Título")), formato: txt(campo(row, "Formato")),
+    temas: lista(campo(row, "Temas")), conceitos: lista(campo(row, "Conceitos")),
+    autor: txt(campo(row, "Autor/Fonte")), link: txt(campo(row, "Link")), nivel: txt(campo(row, "Nível")),
+    status: txt(campo(row, "Status")), revisao: txt(rev).slice(0, 10), resumo: txt(campo(row, "Resumo da Orla")),
+  };
+}
+async function carregarEstudos(forcar) {
+  if (estudos && !forcar) return estudos;
+  if (carregandoEst) return carregandoEst;
+  carregandoEst = (async () => {
+    if (!mcp) throw new Error("O Notion não está disponível nesta tela. Abra a Orla pelo Claude.");
+    const itens = []; let cursor = null;
+    for (let i = 0; i < 5; i++) {
+      const data = { mode: "rows", data_source_url: EST, limit: 100, sort: [{ property: "Adicionado em", direction: "descending" }] };
+      if (cursor) data.start_cursor = cursor;
+      let r;
+      try { r = await mcp.callTool(NOTION, "notion-query-data-sources", { data }, { cache: false }); }
+      catch (e) { throw erroMcp(e); }
+      const p = payloadDe(r) || {};
+      for (const x of p.results || p.rows || []) itens.push(itemEstudo(x));
+      if (!p.has_more || !p.next_cursor) break;
+      cursor = p.next_cursor;
+    }
+    estudos = itens;
+    return itens;
+  })();
+  try { return await carregandoEst; } finally { carregandoEst = null; }
+}
+function buscarEstudos(itens, q, f = {}) {
+  const termos = norm(q).split(/[^a-z0-9#]+/).filter((t) => t.length > 1).map(raiz);
+  const hojeIso = isoData();
+  const out = [];
+  for (const it of itens) {
+    if (f.tema && !it.temas.some((x) => norm(x) === norm(f.tema))) continue;
+    if (f.formato && norm(it.formato) !== norm(f.formato)) continue;
+    if (f.status && norm(it.status) !== norm(f.status)) continue;
+    if (f.para_revisar && !(it.status !== "Dominado" && it.revisao && it.revisao <= hojeIso)) continue;
+    if (!termos.length) { out.push([it, 0, 0]); continue; }
+    const campos = [[it.titulo + " " + it.conceitos.join(" "), 3], [[...it.temas, it.formato, it.autor].join(" "), 2], [it.resumo, 1]].map(([c, w]) => [norm(c), w]);
+    let achou = 0, pontos = 0;
+    for (const t of termos) { let m = 0; for (const [c, w] of campos) if (c.includes(t)) m = Math.max(m, w); if (m) { achou++; pontos += m; } }
+    if (achou) out.push([it, achou, pontos]);
+  }
+  out.sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  return out.map((x) => x[0]);
+}
+function resumoEstudo(it) {
+  const o = { url: it.url, titulo: it.titulo };
+  for (const k of ["formato", "autor", "link", "nivel", "status", "revisao"]) if (it[k]) o[k === "revisao" ? "proxima_revisao" : k] = it[k];
+  if (it.temas.length) o.temas = it.temas;
+  if (it.conceitos.length) o.conceitos = it.conceitos.slice(0, 15);
+  if (it.resumo) o.resumo = it.resumo.slice(0, 400);
+  return o;
+}
+const DATA_RE = /^\d{4}-\d{2}-\d{2}$/;
+function propsEstudo(c) {
+  const props = {}, multis = {}, selects = {};
+  const simples = { titulo: "Título", autor: "Autor/Fonte", resumo: "Resumo da Orla" };
+  for (const [k, nome] of Object.entries(simples)) if (c[k]) props[nome] = String(c[k]).slice(0, 1900);
+  if (c.link && /^https?:\/\//i.test(String(c.link).trim())) props["Link"] = String(c.link).trim();
+  for (const [k, nome] of [["formato", "Formato"], ["nivel", "Nível"], ["status", "Status"]]) if (c[k]) { selects[nome] = String(c[k]).trim(); props[nome] = selects[nome]; }
+  for (const [k, nome] of [["temas", "Temas"], ["conceitos", "Conceitos"]]) {
+    if (c[k] == null) continue;
+    let arr = (Array.isArray(c[k]) ? c[k] : String(c[k]).split(",")).map(limpa).filter(Boolean);
+    if (k === "conceitos") arr = arr.map((x) => x.toLowerCase());
+    arr = [...new Set(arr)].slice(0, 30);
+    multis[nome] = arr; props[nome] = JSON.stringify(arr);
+  }
+  if (c.proxima_revisao) {
+    const d = String(c.proxima_revisao).trim();
+    if (!DATA_RE.test(d)) throw new Error("proxima_revisao precisa estar no formato AAAA-MM-DD.");
+    props["date:Próxima revisão:start"] = d; props["date:Próxima revisão:is_datetime"] = 0;
+  }
+  return { props, multis, selects };
+}
+async function lerPagina(id, max = 30000) {
+  let r;
+  try { r = await mcp.callTool(NOTION, "notion-fetch", { id: String(id) }, { cache: false }); }
+  catch (e) { throw erroMcp(e); }
+  const t = textoDe(r);
+  return t.length > max ? t.slice(0, max) + "\n\n[…página cortada aqui por ser longa. Peça um trecho específico se precisar.]" : t;
+}
+const S_LISTA = { type: "array", items: { type: "string" } };
+const CAMPOS_EST = {
+  titulo: { type: "string" },
+  formato: { type: "string", enum: ["Anotação", "Livro", "Capítulo", "Artigo", "Aula/Curso", "Vídeo/Podcast", "Palestra", "Apostila/PDF", "Outro"] },
+  temas: { ...S_LISTA, description: "Só da lista fixa de Temas do banco Estudos" },
+  conceitos: { ...S_LISTA, description: "Conceitos-chave em minúsculas, livres" },
+  autor: { type: "string" }, link: { type: "string" },
+  nivel: { type: "string", enum: ["Básico", "Intermediário", "Avançado"] },
+  resumo: { type: "string", description: "2 ou 3 linhas" },
+};
+function ferramentasEstudo(passo) {
+  return [
+    {
+      name: "buscar_estudos",
+      description: "Busca no banco Estudos (Notion) o material que a designer já ensinou. Procura por título, conceitos, temas, autor e resumo, e também dentro do texto das páginas. Filtros: tema, formato, status e para_revisar (só o que está com revisão vencida). Devolve até 12 itens com url.",
+      inputSchema: { type: "object", properties: { texto: { type: "string" }, tema: { type: "string" }, formato: { type: "string" }, status: { type: "string" }, para_revisar: { type: "boolean" } } },
+      async execute(i) {
+        passo("Consultando seus estudos");
+        const itens = await carregarEstudos(false);
+        let achados = buscarEstudos(itens, String(i.texto || ""), i);
+        const out = { total_nos_estudos: itens.length, hoje: isoData() };
+        const q = String(i.texto || "").trim();
+        if (q && achados.length < 6) {
+          try {
+            const r = await mcp.callTool(NOTION, "notion-search", { query: q.slice(0, 200), data_source_url: EST, page_size: 8, max_highlight_length: 240 }, { cache: false });
+            const p = payloadDe(r);
+            const res = (p && Array.isArray(p.results)) ? p.results : [];
+            const ja = new Set(achados.map((a) => a.url));
+            const extra = res.map((x) => ({ url: String(x.url || ""), titulo: txt(x.title), trecho: txt(x.highlight || x.text || "").slice(0, 300) })).filter((x) => x.url && !ja.has(x.url));
+            if (extra.length) out.encontrados_no_texto = extra.slice(0, 6);
+          } catch { /* busca no texto é opcional */ }
+        }
+        out.encontrados = achados.length;
+        out.itens = achados.slice(0, 12).map(resumoEstudo);
+        return out;
+      },
+    },
+    {
+      name: "ler_estudo",
+      description: "Lê a página inteira de um estudo (resumo, ideias principais, glossário, perguntas de revisão e conteúdo original). Passe o url de buscar_estudos.",
+      inputSchema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] },
+      async execute(i) { passo("Lendo o material"); return { texto: await lerPagina(i.url) }; },
+    },
+    {
+      name: "salvar_estudo",
+      description: "Cria uma página nova no banco Estudos com as propriedades e o corpo em Markdown (Resumo, Ideias principais, Glossário, Como aplicar em projetos, Perguntas de revisão, Conexões, Conteúdo original). Status vira Novo e a primeira revisão fica para amanhã. Recusa se já existir estudo com o mesmo título ou link.",
+      inputSchema: { type: "object", properties: { ...CAMPOS_EST, corpo: { type: "string", description: "Corpo da página em Markdown" } }, required: ["titulo", "formato", "corpo"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo(`Guardando “${String(c.titulo || "estudo").slice(0, 60)}” nos Estudos`);
+        const itens = await carregarEstudos(false);
+        const link = String(c.link || "").trim().replace(/\/$/, "");
+        const dup = itens.find((it) => (link && it.link.replace(/\/$/, "") === link) || norm(it.titulo) === norm(c.titulo));
+        if (dup) throw new Error(`Já existe: “${dup.titulo}” (${dup.url}). Use atualizar_estudo com esse url para acrescentar.`);
+        const { corpo, ...resto } = c;
+        const { props, multis, selects } = propsEstudo({ ...resto, status: "Novo", proxima_revisao: emDias(1) });
+        await garantirOpcoes(EST, EST_ID, multis, selects, ["Temas"]);
+        let r;
+        try { r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: EST_ID }, pages: [{ properties: props, content: String(corpo || "").slice(0, 90000) }], allow_async: false }); }
+        catch (e) { throw erroMcp(e); }
+        estudos = null;
+        return { salvo: true, url: urlNotion(r), proxima_revisao: emDias(1) };
+      }),
+    },
+    {
+      name: "atualizar_estudo",
+      description: "Atualiza um estudo que já existe: status (Novo, Estudado, Revisar, Dominado), proxima_revisao (AAAA-MM-DD), nível, resumo, temas e conceitos (somados aos que já existem) e acrescentar_ao_corpo (Markdown adicionado ao fim da página, por exemplo anotações novas ou um capítulo a mais).",
+      inputSchema: { type: "object", properties: { url: { type: "string" }, ...CAMPOS_EST, status: { type: "string", enum: ["Novo", "Estudado", "Revisar", "Dominado"] }, proxima_revisao: { type: "string" }, acrescentar_ao_corpo: { type: "string" } }, required: ["url"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Atualizando o estudo no Notion");
+        const { url, acrescentar_ao_corpo, ...resto } = c;
+        const atual = (await carregarEstudos(false)).find((it) => it.url === url);
+        if (atual) {
+          if (resto.temas) resto.temas = [...atual.temas, ...[].concat(resto.temas)];
+          if (resto.conceitos) resto.conceitos = [...atual.conceitos, ...[].concat(resto.conceitos)];
+        }
+        const { props, multis, selects } = propsEstudo(resto);
+        if (!Object.keys(props).length && !acrescentar_ao_corpo) throw new Error("Nada para atualizar.");
+        if (Object.keys(props).length) {
+          await garantirOpcoes(EST, EST_ID, multis, selects, ["Temas"]);
+          try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "update_properties", properties: props }); }
+          catch (e) { throw erroMcp(e); }
+        }
+        if (acrescentar_ao_corpo) {
+          try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "insert_content", content: String(acrescentar_ao_corpo).slice(0, 90000), position: { type: "end" }, allow_async: false }); }
+          catch (e) { throw erroMcp(e); }
+        }
+        estudos = null;
+        return { atualizado: true };
+      }),
+    },
+    {
+      name: "ler_perfil",
+      description: "Lê o Perfil de estudo da designer: objetivos, temas que vão bem, temas para reforçar, como prefere estudar e o histórico. Leia antes de uma sessão de estudo.",
+      inputSchema: { type: "object", properties: {} },
+      async execute() { passo("Lendo seu perfil de estudo"); return { texto: await lerPagina(PERFIL, 20000) }; },
+    },
+    {
+      name: "registrar_no_perfil",
+      description: "Acrescenta ao Perfil de estudo uma linha no Histórico (formato: data — o que estudamos — resultado) e, se fizer sentido, um tema em 'Temas que vão bem' ou 'Temas para reforçar'. Nunca altera Objetivos nem preferências.",
+      inputSchema: { type: "object", properties: { linha: { type: "string" }, tema_vai_bem: { type: "string" }, tema_reforcar: { type: "string" } }, required: ["linha"] },
+      execute: (c) => emFila(async () => {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Anotando no seu perfil de estudo");
+        const ins = async (anchor, linha) => {
+          try { await mcp.callTool(NOTION, "notion-update-page", { page_id: PERFIL, command: "insert_content", content: "- " + limpaLinha(linha), position: { type: "after_content", anchor }, allow_async: false }); }
+          catch (e) { throw erroMcp(e); }
+        };
+        await ins("Mais recente primeiro.", c.linha);
+        if (c.tema_vai_bem) await ins("## Temas que vão bem", c.tema_vai_bem);
+        if (c.tema_reforcar) await ins("## Temas para reforçar", c.tema_reforcar);
+        return { registrado: true };
+      }),
+    },
+  ];
+}
+const limpaLinha = (s) => String(s).replace(/\s+/g, " ").trim().slice(0, 500);
+
 /* ---------- conversa com a Orla ---------- */
 function hoje() { const d = new Date(); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }); }
 function turnos() {
   const ms = atual.msgs.slice(-40);
   while (ms.length && ms[0].r !== "u") ms.shift();
-  const out = [{ role: "user", content: `${PROMPT}\n\nHoje é ${hoje()}. A conversa com a designer começa agora.` }];
+  const out = [{ role: "user", content: `${PROMPT}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
   ms.forEach((m, i) => {
     let c = m.t;
+    if (m.r === "u" && m.docs?.length) c += i === ms.length - 1 ? docsTurno : `\n\n[Esta mensagem tinha os arquivos ${m.docs.map((d) => "“" + d.nome + "”").join(", ")}; o texto deles não está mais aqui. Se precisar, consulte o que foi salvo nos Estudos.]`;
     if (m.r === "u" && m.imgs) c += i === ms.length - 1 ? `\n\n[${m.imgs === 1 ? "1 imagem anexada" : m.imgs + " imagens anexadas"} a esta mensagem.]` : `\n\n[Esta mensagem tinha ${m.imgs} imagem(ns); elas não estão mais disponíveis.]`;
     out.push({ role: m.r === "u" ? "user" : "assistant", content: c });
   });
@@ -635,10 +877,11 @@ async function enviar() {
   if (!texto && !anexos.length) return;
   if (!sample) { aviso("A Orla só funciona aberta dentro do Claude."); return; }
   if (!atual) novaConversa();
-  const imgs = anexos.map((a) => a.f);
-  anexos.forEach((a) => URL.revokeObjectURL(a.url)); anexos = []; renderPrevias();
+  const imgs = anexos.filter((a) => a.tipo === "img").map((a) => a.f);
+  const docsF = anexos.filter((a) => a.tipo === "doc").map((a) => a.f);
+  anexos.forEach((a) => a.url && URL.revokeObjectURL(a.url)); anexos = []; renderPrevias();
   $("#texto").value = ""; ajustar(); aviso("");
-  const msg = { r: "u", t: texto || "Veja as imagens anexadas.", imgs: imgs.length };
+  const msg = { r: "u", t: texto || (docsF.length ? "Veja o material anexado." : "Veja as imagens anexadas."), imgs: imgs.length, docs: docsF.map((f) => ({ nome: f.name || "documento" })) };
   if (!atual.msgs.length) atual.titulo = msg.t.replace(/\s+/g, " ").slice(0, 60);
   atual.msgs.push(msg);
   renderMsgs();
@@ -646,9 +889,20 @@ async function enviar() {
   const b = bolhaOrla(""); box.append(b);
   const md = b.querySelector(".md"), passos = b.querySelector(".passos"), err = b.querySelector(".erro");
   const passo = (t) => { passos.innerHTML = `<div class="passo">${esc(t)}</div>`; box.scrollTop = box.scrollHeight; };
-  passo("Pensando");
   box.scrollTop = box.scrollHeight;
   estadoEnvio(true);
+  docsTurno = "";
+  for (const f of docsF) {
+    passo(`Lendo “${(f.name || "documento").slice(0, 50)}”`);
+    try {
+      const { texto: t, paginas } = await lerDocumento(f);
+      const limpo = t.replace(/\[página \d+\]\s*/g, "").trim();
+      if (paginas && limpo.length < paginas * 40) { docsTurno += `\n\n[Arquivo “${f.name}”: PDF de ${paginas} página(s) sem texto selecionável, provavelmente digitalizado. Peça fotos das páginas.]`; continue; }
+      const max = Math.floor(170000 / docsF.length);
+      docsTurno += `\n\n<arquivo nome="${(f.name || "documento").replace(/"/g, "'")}"${paginas ? ` paginas="${paginas}"` : ""}>\n${t.slice(0, max)}${t.length > max ? "\n[…cortado aqui: o arquivo é longo demais para uma mensagem. Peça o restante por partes.]" : ""}\n</arquivo>`;
+    } catch (e) { docsTurno += `\n\n[Não consegui ler “${f.name}”: ${e.message || "erro"}]`; }
+  }
+  passo("Pensando");
   ctl = new AbortController();
   let ultimo = "", agendado = false;
   const opts = {
@@ -660,7 +914,7 @@ async function enviar() {
     },
   };
   if (imgs.length) opts.images = imgs;
-  if (limites?.tools && mcp) opts.tools = ferramentas(passo);
+  if (limites?.tools && mcp) opts.tools = [...ferramentas(passo), ...ferramentasEstudo(passo)];
   try {
     const r = await sample(turnos(), opts);
     passos.textContent = ""; pintarMd(md, r.text);
@@ -670,7 +924,7 @@ async function enviar() {
     if (e?.text) { pintarMd(md, e.text); atual.msgs.push({ r: "a", t: e.text + "\n\n*(Resposta interrompida.)*" }); }
     else if (e?.code === "refused") md.textContent = "";
     const m = msgSample(e); if (m) { err.hidden = false; err.textContent = m; }
-    if (!e?.text && e?.code !== "cancelled") { atual.msgs.pop(); $("#texto").value = msg.t === "Veja as imagens anexadas." ? "" : msg.t; ajustar(); }
+    if (!e?.text && e?.code !== "cancelled") { atual.msgs.pop(); $("#texto").value = /^Veja (as imagens anexadas|o material anexado)\.$/.test(msg.t) ? "" : msg.t; ajustar(); }
   } finally {
     estadoEnvio(false); ctl = null;
     await salvarConversa();

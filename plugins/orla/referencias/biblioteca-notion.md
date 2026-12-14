@@ -1,6 +1,6 @@
 # Biblioteca Orla (Notion)
 
-O lugar único onde o time envia tudo: referências visuais, projetos, livros em PDF, artigos, vídeos, briefings. É um banco de dados do Notion chamado **Biblioteca Orla**.
+O lugar das **referências**: inspiração visual, projetos, cases, sites, identidades, briefings. É um banco de dados do Notion chamado **Biblioteca Orla**. Material para **estudar** (anotações, livros, capítulos, artigos, aulas) vai para o banco Estudos, descrito em `estudos-notion.md`. Livro, Artigo e Vídeo/palestra na Biblioteca são para quando o designer quer guardar a peça como referência visual (um livro de fotografia, um vídeo de motion), não para estudar o conteúdo.
 
 ## Como encontrar
 

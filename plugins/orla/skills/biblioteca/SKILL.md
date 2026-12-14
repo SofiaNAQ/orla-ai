@@ -1,13 +1,13 @@
 ---
 name: biblioteca
-description: Cataloga e busca referências na Biblioteca Orla (banco de dados no Notion). Use quando o designer enviar imagens, links, PDFs, livros, prints ou projetos para guardar, organizar, classificar por categoria e palavras-chave, ou quando pedir para procurar referências salvas por tema, estilo, cor, mood ou setor.
+description: Cataloga e busca referências na Biblioteca Orla (banco de dados no Notion). Use quando o designer mandar imagens, links, prints ou projetos como referência para guardar, organizar e classificar por categoria e palavras-chave, ou pedir para procurar referências salvas por tema, estilo, cor, mood ou setor. Material para estudar (anotações, livros, aulas) é da skill estudo.
 ---
 
 # Biblioteca Orla
 
 Leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade) e `../../referencias/biblioteca-notion.md` (caminho relativo à pasta desta habilidade) antes de começar. O segundo arquivo tem o esquema do banco e a taxonomia.
 
-A biblioteca é o **lugar único** de material do time. Tudo que entra passa por aqui.
+A biblioteca guarda **referências**. Se o designer disser que o material é para estudar, use a skill `estudo`. Se ele não disser e não for óbvio, pergunte antes: "Isso é referência ou estudo?".
 
 ## Catalogar (entrada de material)
 
