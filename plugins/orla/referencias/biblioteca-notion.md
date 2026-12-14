@@ -4,7 +4,9 @@ O lugar único onde o time envia tudo: referências visuais, projetos, livros em
 
 ## Como encontrar
 
-Busque no Notion pelo banco de dados "Biblioteca Orla". Se ele não existir, pergunte ao designer se pode criá-lo com o esquema abaixo. Nunca crie sem confirmação.
+A biblioteca fica dentro da página **"Orla AI"** do Notion: é o banco de dados "Biblioteca Orla". Busque por esse nome. Se ele não existir no Notion de quem está usando, pergunte se pode criá-lo com o esquema abaixo. Nunca crie sem confirmação.
+
+A mesma página tem o banco **"Testes e ajustes"** (campos: Situação, Avaliação, Habilidade, O que aconteceu, Como deveria ser, Status), onde o designer registra o que funcionou e o que incomodou na Orla.
 
 ## Esquema (propriedades)
 
@@ -47,4 +49,5 @@ Use estes valores primeiro. Crie um novo valor só quando nenhum servir, e avise
 - Antes de criar, procure se o item (mesmo link ou mesmo nome) já existe. Se existir, atualize em vez de duplicar.
 - Palavras-chave sempre em minúsculas e no singular, em português (mantenha termos técnicos em inglês quando forem o uso corrente, como "dark mode").
 - Nunca invente autoria, ano ou fonte. Na dúvida, deixe em branco e diga isso ao designer.
+- No plano gratuito do Notion, arquivos acima de 5 MB não sobem. Para PDFs grandes, registre o item com o link (Drive, Dropbox) e peça o PDF anexado na conversa quando for preciso lê-lo.
 - Mostre ao designer a catalogação proposta antes de salvar quando forem vários itens de uma vez, ou quando houver dúvida sobre categorias.
