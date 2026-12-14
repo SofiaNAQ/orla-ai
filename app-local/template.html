@@ -386,7 +386,7 @@ const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const img = (n) => IMAGENS[n] || `imagens/${n}.webp`;
+const img = (n) => IMAGENS[n] || `imagens/${n}${n === "orla-icone" ? ".png" : ".webp"}`;
 const AVATAR = `<img src="${img("simbolo")}" alt="">`;
 
 /* ---------- a Orla: expressões e piscar ---------- */
@@ -397,7 +397,7 @@ document.querySelectorAll("[data-orla]").forEach((el) => {
   el.innerHTML = HUMORES.map((h) => `<img class="h-${h}${h.endsWith("piscando") ? " piscar" : ""}" src="${img("orla-" + h)}" alt="" draggable="false">`).join("");
 });
 document.querySelectorAll("img[data-img]").forEach((el) => { el.src = img(el.dataset.img); });
-{ const l = document.createElement("link"); l.rel = "icon"; l.href = img("simbolo"); document.head.append(l); }
+for (const rel of ["icon", "apple-touch-icon"]) { const l = document.createElement("link"); l.rel = rel; l.href = img("orla-icone"); document.head.append(l); }
 const FALAS = { neutra: "Tô aqui. Pode mandar.", aliviada: "Prontinho! Quer seguir daqui?" };
 let tempoHumor = null;
 function humor(h, fala) {
@@ -1550,6 +1550,7 @@ async function iniciar() {
   });
   C.use("mcp").then((m) => { mcp = m; if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false); });
   C.use("desktop").then(async (d) => {
+    d?.app?.dock?.setIcon(img("orla-icone")).catch(() => {});
     const st = await d?.install?.state?.().catch(() => null);
     const btn = $("#instalar");
     if (st === "available") { btn.hidden = false; btn.onclick = () => d.install.request().catch(() => {}); }

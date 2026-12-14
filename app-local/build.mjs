@@ -52,8 +52,8 @@ const lit = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 const template = readFileSync(join(aqui, "template.html"), "utf8");
 // Imagens da Orla (expressões, logo, símbolo) entram no HTML como data: URL, para o app ser um arquivo só.
 const pastaImg = join(aqui, "imagens");
-const imagens = Object.fromEntries(readdirSync(pastaImg).filter((f) => f.endsWith(".webp")).sort()
-  .map((f) => [f.replace(/\.webp$/, ""), "data:image/webp;base64," + readFileSync(join(pastaImg, f)).toString("base64")]));
+const imagens = Object.fromEntries(readdirSync(pastaImg).filter((f) => /\.(webp|png)$/.test(f)).sort()
+  .map((f) => [f.replace(/\.(webp|png)$/, ""), `data:image/${f.endsWith(".png") ? "png" : "webp"};base64,` + readFileSync(join(pastaImg, f)).toString("base64")]));
 for (const m of ['/*ORLA_PROMPT*/""', "/*ORLA_HABILIDADES*/{}", "/*ORLA_IMAGENS*/{}"]) if (!template.includes(m)) throw new Error(`Marcador ${m} não encontrado no template.`);
 const saida = template.replace('/*ORLA_PROMPT*/""', () => lit(prompt)).replace("/*ORLA_HABILIDADES*/{}", () => lit(habilidades)).replace("/*ORLA_IMAGENS*/{}", () => lit(imagens));
 writeFileSync(join(aqui, "index.html"), saida);
