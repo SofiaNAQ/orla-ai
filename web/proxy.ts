@@ -5,6 +5,19 @@ const PUBLICAS = ["/login", "/auth"];
 
 /** Renova a sessão do Supabase e manda para o login quem não entrou. */
 export async function proxy(request: NextRequest) {
+  const faltando = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "ANTHROPIC_API_KEY", "ALLOWED_EMAILS"].filter(
+    (nome) => !process.env[nome],
+  );
+  if (faltando.length) {
+    const html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Orla · configuração pendente</title>
+<body style="font-family:system-ui;background:#f5f2ec;color:#191816;max-width:40rem;margin:4rem auto;padding:0 1.5rem;line-height:1.6">
+<h1 style="font-family:Georgia,serif;font-weight:400;font-size:2.5rem">Orla está quase no ar</h1>
+<p>O app foi publicado, mas ainda faltam estas configurações na Vercel (Settings → Environment Variables):</p>
+<ul>${faltando.map((n) => `<li><code>${n}</code></li>`).join("")}</ul>
+<p>Depois de cadastrar, faça um novo deploy.</p></body></html>`;
+    return new NextResponse(html, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
+
   let resposta = NextResponse.next({ request });
 
   const supabase = createServerClient(
