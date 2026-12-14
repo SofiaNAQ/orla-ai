@@ -7,6 +7,7 @@ A Orla aprende de três jeitos: com o material que a designer manda (banco Estud
 Página no Notion, dentro de "Orla AI" (id `436ce326d66f81f2a501d6015827c3ea`). Seções:
 
 - **Como trabalhar com a designer**: preferências, jeito de falar, correções que ela fez.
+- **Gostos e interesses**: estilos, temas, estúdios e assuntos que ela mais salva e estuda, com a base ("8 itens na Biblioteca"). Usado nas sugestões do dia (skill `sugestoes`).
 - **O que aprendi**: conhecimento consolidado, uma ideia por item, com a fonte entre parênteses (título do estudo ou link).
 - **Fontes em que confio**: sites, revistas, pesquisadores e comunidades que se mostraram bons.
 - **Dúvidas em aberto**: o que não está claro ou tem fontes que discordam.
@@ -22,9 +23,10 @@ O Caderno faz parte do acervo interno, que vem primeiro. Não leia no começo da
 A designer autorizou a Orla a atualizar o Caderno sozinha. Escreva quando:
 
 1. A designer corrigir você ou disser como prefere algo → "Como trabalhar com a designer".
-2. Você estudar um material novo e tirar dele uma ideia que vale para outros projetos → "O que aprendi", citando o estudo.
-3. Uma pesquisa na internet trouxer algo sólido (confirmado em pelo menos duas fontes boas, ou numa fonte primária) → "O que aprendi", com o link. Fonte boa nova → "Fontes em que confio".
-4. Fontes discordarem ou você não tiver certeza → "Dúvidas em aberto".
+2. Você perceber um padrão no que ela salva ou estuda, ou ela disser que gostou ou não de uma sugestão → "Gostos e interesses".
+3. Você estudar um material novo e tirar dele uma ideia que vale para outros projetos → "O que aprendi", citando o estudo.
+4. Uma pesquisa na internet trouxer algo sólido (confirmado em pelo menos duas fontes boas, ou numa fonte primária) → "O que aprendi", com o link. Fonte boa nova → "Fontes em que confio".
+5. Fontes discordarem ou você não tiver certeza → "Dúvidas em aberto".
 
 Em toda escrita, acrescente uma linha em "Registro de mudanças". No fim da resposta, avise em uma linha curta o que anotou no Caderno.
 

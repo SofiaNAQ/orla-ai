@@ -237,6 +237,9 @@ addEventListener("hashchange", rota);
 
 /* ---------- atalhos ---------- */
 const ATALHOS = [
+  ["Organizar anotações", "Organiza isso (anotações e links que juntei):\n\n"],
+  ["Achar algo que salvei", "Onde está aquele/aquela "],
+  ["O que estudo hoje?", "O que estudo hoje? Me dá as sugestões do dia e as tendências para olhar."],
   ["Catalogar referências", "Cataloga estas referências: "],
   ["Analisar briefing", "Me ajuda a analisar este briefing:\n\n"],
   ["Gerar ideias", "Quero ideias para "],
@@ -866,6 +869,7 @@ async function lerCaderno(forcar) {
 }
 const SECOES = {
   "Como trabalhar com a designer": "Preferências, jeito de falar",
+  "Gostos e interesses": "Estilos, temas, estúdios e assuntos",
   "O que aprendi": "Conhecimento consolidado, curto",
   "Fontes em que confio": "Sites, revistas, pesquisadores",
   "Dúvidas em aberto": "O que ainda não está claro",
@@ -902,6 +906,21 @@ function ferramentasAprender(passo) {
         };
         if (!out.biblioteca.length && !out.estudos.length && !out.caderno.length) out.nada = "Nada no acervo sobre isso. Se precisar de fonte, use pesquisar_na_web.";
         return out;
+      },
+    },
+    {
+      name: "buscar_no_notion",
+      description: "Busca no Notion inteiro da designer, fora do acervo da Orla (páginas antigas, anotações soltas). Use para encontrar algo que ela salvou e não está na Biblioteca nem nos Estudos.",
+      inputSchema: { type: "object", properties: { texto: { type: "string" } }, required: ["texto"] },
+      async execute(i) {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Procurando no seu Notion");
+        let r;
+        try { r = await mcp.callTool(NOTION, "notion-search", { query: String(i.texto).slice(0, 200), page_size: 8, max_highlight_length: 200 }, { cache: false }); }
+        catch (e) { throw erroMcp(e); }
+        const p = payloadDe(r);
+        const res = (p && Array.isArray(p.results)) ? p.results : [];
+        return { itens: res.map((x) => ({ url: String(x.url || ""), titulo: txt(x.title), trecho: txt(x.highlight || x.text || "").slice(0, 200) })).filter((x) => x.url) };
       },
     },
     {
