@@ -50,8 +50,12 @@ const prompt = [
 
 const lit = (v) => JSON.stringify(v).replace(/</g, "\\u003c");
 const template = readFileSync(join(aqui, "template.html"), "utf8");
-for (const m of ['/*ORLA_PROMPT*/""', "/*ORLA_HABILIDADES*/{}"]) if (!template.includes(m)) throw new Error(`Marcador ${m} não encontrado no template.`);
-const saida = template.replace('/*ORLA_PROMPT*/""', () => lit(prompt)).replace("/*ORLA_HABILIDADES*/{}", () => lit(habilidades));
+// Imagens da Orla (expressões, logo, símbolo) entram no HTML como data: URL, para o app ser um arquivo só.
+const pastaImg = join(aqui, "imagens");
+const imagens = Object.fromEntries(readdirSync(pastaImg).filter((f) => f.endsWith(".webp")).sort()
+  .map((f) => [f.replace(/\.webp$/, ""), "data:image/webp;base64," + readFileSync(join(pastaImg, f)).toString("base64")]));
+for (const m of ['/*ORLA_PROMPT*/""', "/*ORLA_HABILIDADES*/{}", "/*ORLA_IMAGENS*/{}"]) if (!template.includes(m)) throw new Error(`Marcador ${m} não encontrado no template.`);
+const saida = template.replace('/*ORLA_PROMPT*/""', () => lit(prompt)).replace("/*ORLA_HABILIDADES*/{}", () => lit(habilidades)).replace("/*ORLA_IMAGENS*/{}", () => lit(imagens));
 writeFileSync(join(aqui, "index.html"), saida);
 const kb = (t) => Math.round(t.length / 1024);
-console.log(`[app-local] index.html gerado: ${kb(prompt)} KB fixos por mensagem, ${kb(JSON.stringify(habilidades))} KB de habilidades sob demanda`);
+console.log(`[app-local] index.html gerado: ${kb(prompt)} KB fixos por mensagem, ${kb(JSON.stringify(habilidades))} KB de habilidades sob demanda, ${kb(JSON.stringify(imagens))} KB de imagens`);

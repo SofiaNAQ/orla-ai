@@ -2,166 +2,327 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#210B2C">
 <title>Orla</title>
-<meta name="claude:search" content="Orla é uma parceira criativa para designers: uma tela de conversa para catalogar referências, analisar briefings, gerar ideias, criticar projetos e estudar com quizzes. Ao lado, uma biblioteca visual de referências guardadas no Notion, com paletas, estilos e palavras-chave. Parece um app de chat com um mural de referências.">
+<meta name="claude:search" content="Orla é uma assistente pessoal de design: uma gatinha neon roxa com uma xícara de café que conversa com a designer, cataloga referências e estudos no Notion e cria quizzes. Tela escura em roxo, lilás e amarelo, com a Orla grande ao lado dos botões Conversar, Adicionar referências, Adicionar estudo e Estudar com quizzes, uma conversa em que ela muda de expressão e uma biblioteca visual de referências.">
 <script type="application/json" id="claude-artifacts-manifest">{"desktop":[]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fbfaf7,#06161d);--ink:light-dark(#0c1a20,#e6eff1);--cinza:light-dark(#56676d,#93a8ae);
---linha:light-dark(#dbe3e4,#1a3540);--painel:light-dark(#eef3f2,#0b222b);--cartao:light-dark(#fff,#0d2630);
---mar:#0b3a4a;--mar2:#0f5063;--coral:#ff6a4d;--coral-ink:light-dark(#c2381c,#ff8a71)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--p900:#16071F;--p800:#210B2C;--p700:#301246;--p600:#441A66;
+--w500:#7E4FB3;--w400:#9B7DD6;--w300:#BC96E6;--w200:#D8C3F2;--w100:#EDE4FB;
+--s400:#FDBA4C;--s300:#FFD166;--s200:#FFE08C;
+--n900:#0F0715;--n800:#1A0B24;--n700:#2A1338;--n600:#412253;--n500:#5B3A73;--n400:#7A5A98;--n300:#A98BBF;--n200:#D9C8E8;--n100:#F3ECFA;--n050:#FBF8FF;
+--erro:#EF4444;--ok:#22C55E;
+--bg:var(--p800);--ink:var(--n100);--cinza:var(--n300);--linha:var(--n600);--painel:var(--p700);--cartao:var(--n700);
+--titulo:Poppins,Inter,system-ui,sans-serif;--raio:24px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;
+background-image:radial-gradient(900px 600px at 8% 0%,#441A6699,transparent 70%),radial-gradient(700px 500px at 100% 100%,#301246,transparent 70%);background-attachment:fixed}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-a{color:var(--coral-ink)}
-.topo{background:var(--mar);color:#eaf6f6;display:flex;align-items:center;gap:16px;padding:0 max(16px,2vw);min-height:60px;flex:none;flex-wrap:wrap}
-.marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:800 26px/1 Syne,Inter,sans-serif}
-.marca svg{width:34px;height:22px}
-.topo nav{display:flex;gap:4px;margin-left:8px}
-.topo nav a{color:#cfe5e7;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;min-height:44px;display:flex;align-items:center}
-.topo nav a[aria-current=page]{background:#ffffff1f;color:#fff}
-.topo .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
-.topo button{background:var(--coral);color:#1b0b06;border:0;border-radius:999px;padding:10px 16px;font-weight:600;min-height:44px}
-main{flex:1;min-height:0;display:flex}
-section{flex:1;min-height:0}
+:focus-visible{outline:3px solid var(--s300);outline-offset:2px}
+a{color:var(--s300)}
+::selection{background:var(--w500);color:#fff}
 [hidden]{display:none!important}
-.conversar{display:grid;grid-template-columns:260px minmax(0,1fr)}
-.lista{border-right:1px solid var(--linha);background:var(--painel);padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.lista button.nova{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px;font-weight:600;min-height:44px}
-.lista ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-.lista li{display:flex;align-items:center;border-radius:10px}
-.lista li[aria-current=true]{background:var(--cartao);box-shadow:0 0 0 1px var(--linha)}
-.lista li button{background:none;border:0;text-align:left;padding:10px;min-height:44px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lista li button.x{flex:none;color:var(--cinza);padding:10px;font-size:14px}
-.lista li button.x.conf{color:var(--coral-ink);font-weight:600}
-.nota{font-size:13px;color:var(--cinza);margin:auto 0 0}
-.chat{display:flex;flex-direction:column;min-height:0}
-.msgs{flex:1;overflow-y:auto;padding:24px max(16px,4vw);display:flex;flex-direction:column;gap:18px}
+
+/* ---------- topo ---------- */
+.topo{display:flex;align-items:center;gap:12px;padding:12px max(16px,2.4vw);min-height:68px;flex:none}
+.marca{display:flex;align-items:center;text-decoration:none;flex:none;border-radius:12px}
+.marca img{height:34px;width:auto;display:block}
+.topo nav{display:flex;gap:4px;margin-left:12px;background:#0F071599;border:1px solid var(--n700);border-radius:999px;padding:4px}
+.topo nav a{color:var(--n300);text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:500;font-size:15px;min-height:40px;display:flex;align-items:center;transition:background .2s,color .2s}
+.topo nav a:hover{color:var(--n100)}
+.topo nav a[aria-current=page]{background:var(--w300);color:var(--p900)}
+.topo .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
+.topo .dir button{background:var(--s300);color:var(--p900);border:0;border-radius:999px;padding:10px 18px;font-weight:600;min-height:44px}
+main{flex:1;min-height:0;display:flex}
+main>section{flex:1;min-height:0}
+
+/* ---------- a Orla ---------- */
+.orla{position:relative;width:100%;height:100%;display:grid;place-items:end center}
+.orla img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:0;transition:opacity .45s ease,transform .45s ease;transform:scale(.97);pointer-events:none;user-select:none}
+.orla img.piscar{transition:none;transform:none}
+body[data-humor=neutra] .orla .h-neutra,
+body[data-humor=pensativa] .orla .h-pensativa,
+body[data-humor=aliviada] .orla .h-aliviada{opacity:1;transform:none}
+body.piscando[data-humor=neutra] .orla .h-neutra-piscando,
+body.piscando[data-humor=pensativa] .orla .h-pensativa-piscando{opacity:1}
+body.piscando[data-humor=neutra] .orla .h-neutra,
+body.piscando[data-humor=pensativa] .orla .h-pensativa{opacity:0;transition:none}
+.flutua{animation:flutua 6s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-10px)}}
+body[data-humor=pensativa] .flutua{animation-duration:3.2s}
+body[data-humor=aliviada] .orla-box{animation:alivio .7s ease}
+@keyframes alivio{40%{transform:scale(1.035)}}
+.palco{position:relative;border-radius:32px;background:radial-gradient(60% 55% at 50% 62%,#441A66 0%,#16071F 72%);border:1px solid var(--n700);overflow:hidden;isolation:isolate}
+.palco::before{content:"";position:absolute;inset:auto 15% 6% 15%;height:38%;background:radial-gradient(closest-side,#FDBA4C33,transparent);filter:blur(20px);z-index:-1}
+.palco::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%23BC96E6' stroke-opacity='.14'%3E%3Cellipse cx='560' cy='40' rx='120' ry='70'/%3E%3Cellipse cx='560' cy='40' rx='170' ry='100'/%3E%3Cellipse cx='560' cy='40' rx='220' ry='130'/%3E%3Cellipse cx='560' cy='40' rx='270' ry='160'/%3E%3Cellipse cx='560' cy='40' rx='320' ry='190'/%3E%3C/svg%3E") top right/520px no-repeat;pointer-events:none;z-index:-1}
+.selo{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
+.selo b{white-space:nowrap;background:var(--s300);color:var(--p900);font:600 13px/1 Inter,sans-serif;padding:7px 14px;border-radius:999px;letter-spacing:.01em}
+.selo span{font-size:12px;color:var(--n300);display:flex;align-items:center;gap:6px}
+.selo span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.fala{position:relative;z-index:2;background:#16071FCC;backdrop-filter:blur(8px);border:1px solid var(--n600);color:var(--n100);border-radius:18px;padding:10px 16px;font-size:15px;max-width:min(92%,360px);text-align:center;margin:0 auto 18px;transition:border-color .3s}
+body[data-humor=pensativa] .fala{border-color:var(--w400)}
+body[data-humor=aliviada] .fala{border-color:var(--s300)}
+.fala .pontos{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.fala .pontos i{width:5px;height:5px;border-radius:50%;background:var(--w300);animation:pulso 1.2s infinite}
+.fala .pontos i:nth-child(2){animation-delay:.2s}.fala .pontos i:nth-child(3){animation-delay:.4s}
+@keyframes pulso{50%{opacity:.2}}
+
+/* ---------- início ---------- */
+.inicio{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,2.4vw,32px);padding:4px max(16px,2.4vw) max(16px,2.4vw);overflow:hidden}
+.inicio .palco{display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.inicio .orla-box{flex:1;min-height:0;padding:76px 6% 0;display:flex}
+.inicio .orla{max-height:100%}
+.painel{display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:clamp(8px,3vh,40px) 4px 8px}
+.ola{font-size:15px;color:var(--w200);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.painel h1{font:700 clamp(34px,3.8vw,52px)/1.06 var(--titulo);margin:0 0 12px;letter-spacing:-.02em;color:var(--n050)}
+.painel h1 em{font-style:normal;color:var(--w300)}
+.painel .sub{color:var(--n300);margin:0 0 28px;max-width:52ch;font-size:17px}
+.botoes{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:repeat(3,minmax(104px,auto));gap:12px;max-width:720px}
+.bt{position:relative;border:0;border-radius:var(--raio);padding:18px 20px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:16px;color:var(--p900);transition:transform .2s ease,box-shadow .2s ease;min-height:112px}
+.bt:hover{transform:translateY(-3px);box-shadow:0 14px 30px -12px #0F0715}
+.bt:active{transform:translateY(0)}
+.bt .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#16071F1F}
+.bt .ic svg{width:22px;height:22px}
+.bt .seta{position:absolute;top:18px;right:18px;width:20px;height:20px;opacity:.8;transition:transform .2s}
+.bt:hover .seta{transform:translate(2px,-2px)}
+.bt strong{font:600 19px/1.15 var(--titulo);display:block}
+.bt small{display:block;font-size:13.5px;opacity:.75;margin-top:4px;line-height:1.35}
+.bt.b-conversar{grid-row:span 3;background:var(--s300);padding:24px}
+.bt.b-conversar strong{font-size:clamp(30px,3vw,40px);line-height:1.05}
+.bt.b-conversar small{font-size:15px;max-width:22ch}
+.bt.b-ref{background:var(--w300)}
+.bt.b-est{background:var(--w200)}
+.bt.b-quiz{background:var(--w100)}
+.recentes{margin-top:30px;max-width:720px}
+.recentes header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.recentes h2{font:600 18px/1.2 var(--titulo);margin:0}
+.recentes header button{background:none;border:0;color:var(--n300);font-size:14px;padding:8px 0;min-height:40px}
+.recentes header button:hover{color:var(--n100)}
+.recentes ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.recentes li button{width:100%;display:flex;align-items:center;gap:12px;background:#0F071599;border:1px solid var(--n700);border-radius:16px;padding:10px 14px;text-align:left;min-height:52px;transition:border-color .2s}
+.recentes li button:hover{border-color:var(--w400)}
+.recentes .bolinha{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--w300);color:var(--p900)}
+.recentes .bolinha svg{width:16px;height:16px}
+.recentes li:nth-child(3n+2) .bolinha{background:var(--s300)}
+.recentes li:nth-child(3n+3) .bolinha{background:var(--w100)}
+.recentes .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.recentes time{flex:none;font-size:13px;color:var(--n400)}
+.recentes .nada{color:var(--n400);font-size:15px;margin:0}
+
+/* ---------- conversa ---------- */
+.conversar{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);gap:clamp(12px,1.6vw,24px);padding:4px max(16px,2.4vw) max(12px,1.6vw)}
+.conversar .palco{display:flex;flex-direction:column;justify-content:flex-end}
+.conversar .orla-box{flex:1;min-height:0;padding:70px 8% 0;display:flex}
+.chat{display:flex;flex-direction:column;min-height:0;background:#0F071566;border:1px solid var(--n700);border-radius:32px;overflow:hidden;position:relative}
+.chat-topo{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--n700);flex:none}
+.chat-topo h2{font:600 16px/1.3 var(--titulo);margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n100)}
+.chat-topo button{display:inline-flex;align-items:center;gap:8px;background:var(--n700);border:1px solid var(--n600);border-radius:999px;padding:0 14px;min-height:40px;font-size:14px;font-weight:500;color:var(--n100)}
+.chat-topo button:hover{border-color:var(--w400)}
+.chat-topo button svg{width:16px;height:16px}
+.msgs{flex:1;overflow-y:auto;padding:24px max(16px,3vw);display:flex;flex-direction:column;gap:18px;scrollbar-color:var(--n600) transparent}
 .msgs>*{max-width:760px;width:100%;margin-inline:auto}
-.msg.u{align-self:flex-end;background:var(--mar);color:#f2fafa;border-radius:18px 18px 4px 18px;padding:12px 16px;width:auto;max-width:min(620px,90%);margin-inline:auto 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--w300);color:var(--p900);border-radius:20px 20px 6px 20px;padding:12px 16px;width:auto;max-width:min(620px,88%);margin-inline:auto 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .msgs .msg.u{margin-right:max(0px,calc((100% - 760px)/2))}
-.msg.u small{display:block;opacity:.75;font-size:13px;margin-top:4px}
+.msg.u small{display:block;opacity:.7;font-size:13px;margin-top:4px}
 .msg.a{display:flex;gap:12px;align-items:flex-start}
-.msg.a .av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--mar);display:grid;place-items:center}
-.msg.a .av svg{width:20px;height:13px}
-.msg.a .corpo{flex:1;min-width:0}
+.msg.a .av{flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--w300)}
+.msg.a .av img{width:100%;height:100%;display:block;object-fit:cover}
+.msg.a .corpo{flex:1;min-width:0;background:var(--n800);border:1px solid var(--n700);border-radius:6px 20px 20px 20px;padding:12px 16px}
 .md{contain:paint;overflow:auto}
-.passo{font-size:14px;color:var(--cinza);display:flex;align-items:center;gap:8px;margin:4px 0}
-.passo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral);animation:pulso 1.2s infinite}
-.erro{color:var(--coral-ink);font-size:14px;margin-top:6px}
-@keyframes pulso{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.vazio{flex:1;overflow-y:auto;display:flex;flex-direction:column}
-.vazio .cena{height:clamp(180px,38vh,360px);flex:none;display:block;width:100%}
-.vazio .txt{padding:20px max(16px,4vw) 8px;max-width:820px;margin:0 auto;width:100%}
-.vazio h1{font:800 clamp(32px,4.4vw,48px)/1.05 Syne,Inter,sans-serif;margin:0 0 8px}
-.vazio p{color:var(--cinza);margin:0 0 18px;max-width:60ch}
+.passo{font-size:14px;color:var(--w200);display:flex;align-items:center;gap:8px;margin:2px 0}
+.passo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--s300);animation:pulso 1.2s infinite}
+.erro{color:#FCA5A5;font-size:14px;margin-top:6px}
+.vazio{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:24px max(16px,3vw)}
+.vazio .txt{max-width:640px;margin:0 auto;width:100%}
+.vazio h2{font:700 clamp(26px,2.6vw,34px)/1.1 var(--titulo);margin:0 0 8px;color:var(--n050);letter-spacing:-.01em}
+.vazio p{color:var(--n300);margin:0 0 20px;max-width:52ch}
 .atalhos{display:flex;flex-wrap:wrap;gap:8px}
-.atalhos button{background:var(--cartao);border:1px solid var(--linha);border-radius:999px;padding:10px 16px;min-height:44px}
-.atalhos button:hover{border-color:var(--coral)}
-.compositor{border-top:1px solid var(--linha);padding:12px max(16px,4vw) 14px;background:var(--bg);flex:none}
-.compositor .caixa{max-width:760px;margin:0 auto;border:1px solid var(--linha);border-radius:18px;background:var(--cartao);padding:8px}
-.compositor.arrastando .caixa{border-color:var(--coral);box-shadow:0 0 0 3px #ff6a4d33}
-.previas{display:flex;gap:8px;flex-wrap:wrap}
+.atalhos button{background:var(--n800);border:1px solid var(--n600);border-radius:999px;padding:9px 16px;min-height:44px;font-size:15px;transition:border-color .2s,background .2s}
+.atalhos button:hover{border-color:var(--w300);background:var(--n700)}
+.compositor{padding:10px max(12px,2vw) 14px;flex:none}
+.compositor .caixa{max-width:760px;margin:0 auto;border:1px solid var(--n600);border-radius:22px;background:var(--n800);padding:8px;transition:border-color .2s,box-shadow .2s}
+.compositor .caixa:focus-within{border-color:var(--w400)}
+.compositor.arrastando .caixa{border-color:var(--s300);box-shadow:0 0 0 4px #FFD16633}
+.previas{display:flex;gap:8px;flex-wrap:wrap;padding:4px 4px 0}
 .previas:empty{display:none}
 .previas figure{margin:0 0 6px;position:relative}
-.previas img{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}
-.previas .doc{height:64px;max-width:200px;border-radius:10px;background:var(--painel);display:flex;align-items:center;padding:0 12px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.previas button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:14px;line-height:1}
+.previas img{width:64px;height:64px;object-fit:cover;border-radius:12px;display:block}
+.previas .doc{height:64px;max-width:200px;border-radius:12px;background:var(--n700);display:flex;align-items:center;padding:0 12px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.previas button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--n100);color:var(--p900);font-size:14px;line-height:1}
 .campo{display:flex;align-items:flex-end;gap:8px}
-textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 6px;max-height:200px;outline:none}
-.campo button{border:0;border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}
-.clip{background:var(--painel)}
-.enviar{background:var(--coral);color:#1b0b06}
+textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 6px;max-height:200px;outline:none;color:var(--n050)}
+textarea::placeholder{color:var(--n400)}
+.campo button{border:0;border-radius:16px;min-height:44px;padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.campo button svg{width:18px;height:18px}
+.clip{background:var(--n700);color:var(--n100);width:44px;padding:0!important;justify-content:center}
+.clip:hover{background:var(--n600)}
+.enviar{background:var(--s300);color:var(--p900)}
+.enviar:hover{background:var(--s200)}
 .enviar:disabled{opacity:.45;cursor:default}
-.parar{background:var(--ink);color:var(--bg)}
-.aviso{max-width:760px;margin:6px auto 0;font-size:13px;color:var(--cinza);min-height:1em}
-.bib{overflow-y:auto}
-.bib-topo{background:var(--painel);border-bottom:1px solid var(--linha);padding:24px max(16px,4vw) 18px}
-.bib-topo .t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
-.bib h1{font:800 clamp(32px,4vw,46px)/1.05 Syne,Inter,sans-serif;margin:0}
-.conta{color:var(--cinza);margin:0}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:16px auto 0}
-.filtros input,.filtros select{min-height:44px;border:1px solid var(--linha);border-radius:12px;background:var(--cartao);padding:0 12px;font-size:16px}
+.parar{background:var(--n100);color:var(--p900)}
+.aviso{max-width:760px;margin:6px auto 0;font-size:13px;color:var(--n300);min-height:1em}
+
+/* gaveta de conversas */
+.fundo-gaveta{position:fixed;inset:0;background:#0F0715AA;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+.fundo-gaveta.aberta{opacity:1;pointer-events:auto}
+.lista{position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);z-index:21;background:var(--p900);border-right:1px solid var(--n700);padding:18px 14px;display:flex;flex-direction:column;gap:12px;transform:translateX(-102%);transition:transform .28s ease;visibility:hidden}
+.lista.aberta{transform:none;visibility:visible}
+.lista .cab{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.lista .cab h2{font:600 18px/1.2 var(--titulo);margin:0}
+.lista .cab button{background:none;border:0;color:var(--n300);min-height:40px;padding:0 8px;font-size:14px}
+.lista button.nova{background:var(--s300);color:var(--p900);border:0;border-radius:14px;padding:12px;font-weight:600;min-height:44px}
+.lista ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1}
+.lista li{display:flex;align-items:center;border-radius:12px}
+.lista li:hover{background:var(--n800)}
+.lista li[aria-current=true]{background:var(--n700)}
+.lista li button{background:none;border:0;text-align:left;padding:10px;min-height:44px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n100)}
+.lista li button.x{flex:none;color:var(--n400);padding:10px;font-size:13px}
+.lista li button.x.conf{color:#FCA5A5;font-weight:600}
+.nota{font-size:13px;color:var(--n400);margin:0;padding:0 4px}
+
+/* ---------- biblioteca ---------- */
+.bib{overflow-y:auto;padding:0 max(16px,2.4vw)}
+.bib-topo{background:#0F071599;border:1px solid var(--n700);border-radius:32px;padding:24px clamp(16px,2.4vw,32px) 20px;max-width:1240px;margin:4px auto 0}
+.bib-topo .t{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.bib h1{font:700 clamp(30px,3.6vw,44px)/1.05 var(--titulo);margin:0;color:var(--n050);letter-spacing:-.01em}
+.conta{color:var(--w300);margin:0}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filtros input,.filtros select{min-height:44px;border:1px solid var(--n600);border-radius:14px;background:var(--n800);padding:0 12px;font-size:16px;color:var(--n100)}
+.filtros input::placeholder{color:var(--n400)}
 .filtros input{flex:1 1 260px}
 .filtros select{flex:0 1 180px}
-.filtros button{min-height:44px;border:1px solid var(--linha);border-radius:12px;background:var(--cartao);padding:0 14px}
-.estado{max-width:1240px;margin:18px auto 0;padding:0 max(16px,4vw);color:var(--cinza)}
+.filtros button{min-height:44px;border:0;border-radius:14px;background:var(--w300);color:var(--p900);font-weight:600;padding:0 16px}
+.estado{max-width:1240px;margin:18px auto 0;color:var(--n300)}
 .estado:empty{display:none}
-.grade{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.grade{max-width:1240px;margin:0 auto;padding:20px 0 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
 .grade>.vazio-bib,.grade>.estado{grid-column:1/-1}
-.card{background:var(--cartao);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.card{background:var(--n800);border:1px solid var(--n700);border-radius:22px;overflow:hidden;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--w400);transform:translateY(-2px)}
 .cores{display:flex;height:84px}
 .cores span{flex:1}
-.cores.sem{background:repeating-linear-gradient(135deg,var(--painel) 0 12px,var(--bg) 12px 24px)}
+.cores.sem{background:repeating-linear-gradient(135deg,var(--n700) 0 12px,var(--n800) 12px 24px)}
 .card .c{padding:14px 16px 16px}
-.card .tipo{font-size:13px;color:var(--cinza);margin:0}
-.card h3{font:700 19px/1.2 Inter,sans-serif;margin:4px 0 2px}
-.card .autor{font-size:14px;color:var(--cinza);margin:0 0 8px}
-.card .res{font-size:15px;margin:0 0 10px}
-.card .pq{font-size:14px;border-left:3px solid var(--coral);padding-left:10px;margin:0 0 10px}
+.card .tipo{font-size:13px;color:var(--w300);margin:0}
+.card h3{font:600 18px/1.25 var(--titulo);margin:4px 0 2px;color:var(--n050)}
+.card .autor{font-size:14px;color:var(--n300);margin:0 0 8px}
+.card .res{font-size:15px;margin:0 0 10px;color:var(--n200)}
+.card .pq{font-size:14px;border-left:3px solid var(--s300);padding-left:10px;margin:0 0 10px;color:var(--n200)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 12px;padding:0}
-.chips li{font-size:13px;background:var(--painel);border-radius:999px;padding:3px 10px}
-.chips li.k{background:none;border:1px solid var(--linha)}
+.chips li{font-size:13px;background:var(--w300);color:var(--p900);border-radius:999px;padding:3px 10px}
+.chips li.k{background:none;border:1px solid var(--n600);color:var(--n200)}
 .acoes{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
-.acoes button{background:none;border:0;color:var(--coral-ink);font-weight:600;padding:8px 0;min-height:40px}
-.vazio-bib{max-width:560px;margin:40px auto;text-align:center;padding:0 16px}
-.vazio-bib svg{width:180px;height:auto;margin-bottom:12px}
-.vazio-bib button{background:var(--coral);color:#1b0b06;border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px}
-@media (max-width:760px){
-.conversar{grid-template-columns:1fr}
-.lista{display:none}
-.lista.aberta{display:flex;position:absolute;inset:60px 0 0 0;z-index:5}
-.so-movel{display:inline-flex!important}
-.topo{gap:6px;padding-block:8px}.marca{font-size:22px}.marca svg{width:28px}
-.topo nav{margin-left:0}.topo nav a{padding:8px 10px}.topo button{padding:8px 12px}
+.acoes button{background:none;border:0;color:var(--s300);font-weight:600;padding:8px 0;min-height:40px}
+.acoes a{color:var(--w200)}
+.vazio-bib{max-width:560px;margin:24px auto;text-align:center;padding:0 16px}
+.vazio-bib img{width:160px;height:auto;margin-bottom:8px}
+.vazio-bib h2{font:600 22px/1.2 var(--titulo);margin:0 0 6px}
+.vazio-bib p{color:var(--n300)}
+.vazio-bib button{background:var(--s300);color:var(--p900);border:0;border-radius:999px;padding:12px 20px;font-weight:600;min-height:44px}
+
+/* ---------- celular ---------- */
+@media (max-width:860px){
+body{overflow:auto;height:auto;min-height:100%}
+.topo{gap:8px;padding:10px 12px;min-height:60px;flex-wrap:wrap}
+.marca img{height:28px}
+.topo nav{margin-left:auto;order:2}
+.topo nav a{padding:6px 12px;font-size:14px;min-height:36px}
+.topo .dir{display:none}
+main{display:block}
+.inicio{grid-template-columns:1fr;overflow:visible;padding:0 12px 20px}
+.inicio .palco{height:min(46vh,380px)}
+.inicio .orla-box{padding:62px 10% 0}
+.inicio .fala{font-size:14px;margin-bottom:12px}
+.bt.b-quiz{grid-column:1/-1;min-height:96px}
+.chat-topo .rot{display:none}
+.chat-topo button{width:40px;padding:0;justify-content:center}
+.painel{overflow:visible;padding:14px 2px 0}
+.painel .sub{margin-bottom:18px;font-size:16px}
+.botoes{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:10px}
+.bt.b-conversar{grid-row:auto;grid-column:1/-1;min-height:120px}
+.bt{min-height:120px;padding:16px}
+.bt .ic{width:38px;height:38px}
+.conversar{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 60px);padding:0 10px 10px;gap:10px}
+.conversar .palco{height:min(30vh,240px);flex-direction:row;align-items:stretch;border-radius:24px}
+.conversar .orla-box{flex:0 0 44%;padding:12px 0 0}
+.conversar .selo{display:none}
+.conversar .fala{align-self:center;margin:0 12px 0 0;text-align:left;font-size:14px}
+.chat{border-radius:24px}
+.bib{padding:0 12px}
+.bib-topo{border-radius:24px}
 }
-.so-movel{display:none}
+@media (max-width:420px){.topo nav a{padding:6px 10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-humor="neutra">
 <header class="topo">
-  <a class="marca" href="#conversar" aria-label="Orla, início"><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 8c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#ff6a4d" stroke-width="3" stroke-linecap="round"/><path d="M1 17c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#8fd3d6" stroke-width="3" stroke-linecap="round"/></svg>Orla</a>
-  <nav><a href="#conversar" id="nav-c">Conversar</a><a href="#biblioteca" id="nav-b">Biblioteca</a></nav>
+  <a class="marca" href="#inicio" aria-label="Orla, início"><img data-img="logo-horizontal" alt="Orla"></a>
+  <nav aria-label="Seções"><a href="#inicio" id="nav-i">Início</a><a href="#conversar" id="nav-c">Conversar</a><a href="#biblioteca" id="nav-b">Biblioteca</a></nav>
   <div class="dir">
-    <button id="btn-lista" class="so-movel" type="button" aria-label="Conversas" style="background:#ffffff1f;color:#fff;width:44px;padding:0;justify-content:center;align-items:center"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M1 2h18M1 8h18M1 14h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="instalar" type="button" hidden>Instalar no computador</button>
   </div>
 </header>
 <main>
-  <section id="v-conversar" class="conversar">
-    <aside class="lista" id="lista">
-      <button class="nova" id="nova" type="button">Nova conversa</button>
-      <ul id="conversas"></ul>
-      <p class="nota" id="nota-db">As conversas ficam salvas na sua conta do Claude.</p>
-    </aside>
+  <section id="v-inicio" class="inicio" aria-labelledby="titulo-inicio">
+    <div class="palco">
+      <div class="selo"><b>Sua assistente de design</b><span>Online</span></div>
+      <div class="orla-box"><div class="orla flutua" data-orla></div></div>
+      <p class="fala" data-fala>Oi! Eu sou a Orla. Café na mão, pronta para começar.</p>
+    </div>
+    <div class="painel">
+      <p class="ola">Organizadora de refs, layouts &amp; assets</p>
+      <h1 id="titulo-inicio">Por onde <em>começamos</em> hoje?</h1>
+      <p class="sub">Eu junto suas referências e estudos no Notion, acho o que você salvou e te ajudo a pensar. Quem decide é você.</p>
+      <div class="botoes">
+        <button type="button" class="bt b-conversar" data-acao="conversar">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span>
+          <svg class="seta" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg>
+          <span><strong>Conversar com a Orla</strong><small>Briefing, ideias, crítica, dúvidas.</small></span>
+        </button>
+        <button type="button" class="bt b-ref" data-acao="referencia">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span>
+          <svg class="seta" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg>
+          <span><strong>Adicionar referências</strong><small>Imagens, prints e links para a Biblioteca.</small></span>
+        </button>
+        <button type="button" class="bt b-est" data-acao="estudo">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/></svg></span>
+          <svg class="seta" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg>
+          <span><strong>Adicionar estudo</strong><small>Anotações, PDFs, aulas e artigos.</small></span>
+        </button>
+        <button type="button" class="bt b-quiz" data-acao="quiz">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg></span>
+          <svg class="seta" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg>
+          <span><strong>Estudar com quizzes</strong><small>Perguntas, flashcards e revisão.</small></span>
+        </button>
+      </div>
+      <div class="recentes">
+        <header><h2>Conversas recentes</h2><button type="button" id="ver-todas">Ver todas</button></header>
+        <ul id="recentes"></ul>
+      </div>
+    </div>
+  </section>
+  <section id="v-conversar" class="conversar" hidden>
+    <div class="palco">
+      <div class="selo"><b>Orla</b><span>Online</span></div>
+      <div class="orla-box"><div class="orla flutua" data-orla></div></div>
+      <p class="fala" data-fala aria-live="polite">Tô aqui. Pode mandar.</p>
+    </div>
     <div class="chat" id="chat">
+      <div class="chat-topo">
+        <h2 id="titulo-conversa">Nova conversa</h2>
+        <button type="button" id="btn-lista" aria-controls="lista" aria-expanded="false" aria-label="Conversas"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg><span class="rot">Conversas</span></button>
+        <button type="button" id="nova-topo" aria-label="Nova conversa"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span class="rot">Nova</span></button>
+      </div>
       <div class="vazio" id="vazio">
-        <svg class="cena" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a4a"/><stop offset="1" stop-color="#1d6f7f"/></linearGradient>
-            <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8c97"/><stop offset="1" stop-color="#0f5063"/></linearGradient>
-          </defs>
-          <rect width="1200" height="360" fill="url(#ceu)"/>
-          <circle cx="930" cy="120" r="58" fill="#ff6a4d"/>
-          <circle cx="930" cy="120" r="86" fill="#ff6a4d" opacity=".14"/>
-          <path d="M0 190c120-26 220-26 330 0s230 30 360 0 260-34 510 4v166H0z" fill="#3fa3a6" opacity=".55"/>
-          <path d="M0 228c140-30 260-30 380 0s250 30 380 0 300-30 440 6v126H0z" fill="url(#agua)"/>
-          <path d="M0 270c90-14 170-16 250-2s170 18 260-2 190-22 300 2 250 18 390-8" fill="none" stroke="#bfe9e8" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-          <path d="M0 300c160 10 300-14 470-10s300 32 480 20 190-18 250-14v64H0z" fill="#f1dcb8"/>
-          <path d="M0 300c160 10 300-14 470-10s300 32 480 20 190-18 250-14" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round"/>
-          <path d="M120 330c8-6 18-6 26 0m380 14c8-6 18-6 26 0m420-10c8-6 18-6 26 0" stroke="#d6b98a" stroke-width="4" fill="none" stroke-linecap="round"/>
-        </svg>
         <div class="txt">
-          <h1>Por onde começamos hoje?</h1>
-          <p>Mande uma referência, um briefing ou uma dúvida. A Orla organiza, provoca e ensina, e quem decide é você.</p>
+          <h2>Sobre o que vamos conversar?</h2>
+          <p>Mande uma referência, um briefing ou uma dúvida. Eu organizo, provoco e ensino, e quem decide é você.</p>
           <div class="atalhos" id="atalhos"></div>
         </div>
       </div>
@@ -170,10 +331,10 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
         <div class="caixa">
           <div class="previas" id="previas"></div>
           <div class="campo">
-            <button class="clip" id="clip" type="button" aria-label="Anexar imagens, PDF ou texto">Anexar</button>
+            <button class="clip" id="clip" type="button" aria-label="Anexar imagens, PDF ou texto" title="Anexar imagens, PDF ou texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg></button>
             <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,text/markdown,.md,.txt" multiple hidden>
-            <textarea id="texto" rows="1" placeholder="Escreva, cole um link ou solte imagens aqui"></textarea>
-            <button class="enviar" id="enviar" type="submit">Enviar</button>
+            <textarea id="texto" rows="1" placeholder="Escreva, cole um link ou solte imagens aqui" aria-label="Mensagem para a Orla"></textarea>
+            <button class="enviar" id="enviar" type="submit">Enviar<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></button>
             <button class="parar" id="parar" type="button" hidden>Parar</button>
           </div>
         </div>
@@ -185,7 +346,7 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
     <div class="bib-topo">
       <div class="t"><h1>Biblioteca</h1><p class="conta" id="conta"></p></div>
       <div class="filtros">
-        <input id="busca" type="search" placeholder="Buscar por tema, cor, estilo, palavra-chave">
+        <input id="busca" type="search" placeholder="Buscar por tema, cor, estilo, palavra-chave" aria-label="Buscar na biblioteca">
         <select id="f-tipo" aria-label="Tipo"></select>
         <select id="f-disciplina" aria-label="Disciplina"></select>
         <select id="f-estilo" aria-label="Estilo"></select>
@@ -197,6 +358,13 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
     <div class="grade" id="grade"></div>
   </section>
 </main>
+<div class="fundo-gaveta" id="fundo-gaveta"></div>
+<aside class="lista" id="lista" aria-label="Conversas">
+  <div class="cab"><h2>Conversas</h2><button type="button" id="fechar-lista">Fechar</button></div>
+  <button class="nova" id="nova" type="button">Nova conversa</button>
+  <ul id="conversas"></ul>
+  <p class="nota" id="nota-db">As conversas ficam salvas na sua conta do Claude.</p>
+</aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -205,6 +373,7 @@ textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px
 {
 const PROMPT = /*ORLA_PROMPT*/"";
 const HABILIDADES = /*ORLA_HABILIDADES*/{};
+const IMAGENS = /*ORLA_IMAGENS*/{};
 const DS = "collection://436ce326-d66f-8156-9f6d-000b7e70a47a";
 const DS_ID = "436ce326-d66f-8156-9f6d-000b7e70a47a";
 const EST = "collection://436ce326-d66f-81e1-b01b-000bb167c8ee";
@@ -217,7 +386,46 @@ const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const ONDA = '<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 8c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#ff6a4d" stroke-width="3.4" stroke-linecap="round"/><path d="M1 17c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" fill="none" stroke="#8fd3d6" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const img = (n) => IMAGENS[n] || `imagens/${n}.webp`;
+const AVATAR = `<img src="${img("simbolo")}" alt="">`;
+
+/* ---------- a Orla: expressões e piscar ---------- */
+const HUMORES = ["neutra", "neutra-piscando", "pensativa", "pensativa-piscando", "aliviada"];
+document.querySelectorAll("[data-orla]").forEach((el) => {
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", "Orla, uma gatinha roxa com uma xícara de café");
+  el.innerHTML = HUMORES.map((h) => `<img class="h-${h}${h.endsWith("piscando") ? " piscar" : ""}" src="${img("orla-" + h)}" alt="" draggable="false">`).join("");
+});
+document.querySelectorAll("img[data-img]").forEach((el) => { el.src = img(el.dataset.img); });
+{ const l = document.createElement("link"); l.rel = "icon"; l.href = img("simbolo"); document.head.append(l); }
+const FALAS = { neutra: "Tô aqui. Pode mandar.", aliviada: "Prontinho! Quer seguir daqui?" };
+let tempoHumor = null;
+function humor(h, fala) {
+  clearTimeout(tempoHumor);
+  document.body.dataset.humor = h;
+  falar(fala ?? (h === "pensativa" ? "Deixa eu pensar" : FALAS[h]), h === "pensativa");
+  if (h === "aliviada") tempoHumor = setTimeout(() => humor("neutra"), 4500);
+}
+function falar(t, pensando) {
+  const el = $("#v-conversar [data-fala]"); if (!el) return;
+  el.textContent = t;
+  if (pensando) el.insertAdjacentHTML("beforeend", '<span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>');
+}
+const quieta = matchMedia("(prefers-reduced-motion: reduce)");
+function piscar() {
+  const prox = 2600 + Math.random() * 3800;
+  setTimeout(() => {
+    if (!quieta.matches && !document.hidden) {
+      document.body.classList.add("piscando");
+      setTimeout(() => {
+        document.body.classList.remove("piscando");
+        if (Math.random() < 0.25) setTimeout(() => { document.body.classList.add("piscando"); setTimeout(() => document.body.classList.remove("piscando"), 120); }, 160);
+      }, 140);
+    }
+    piscar();
+  }, prox);
+}
+piscar();
 
 let sample = null, mcp = null, db = null, uid = null, limites = null;
 let conversas = [], atual = null, anexos = [], ctl = null, ocupado = false, docsTurno = "";
@@ -227,13 +435,15 @@ const emFila = (fn) => { const p = fila.then(fn, fn); fila = p.catch(() => {}); 
 
 /* ---------- navegação ---------- */
 function rota() {
-  const bib = location.hash === "#biblioteca";
-  $("#v-conversar").hidden = bib;
-  $("#v-biblioteca").hidden = !bib;
-  $("#nav-c").toggleAttribute("aria-current", !bib); if (!bib) $("#nav-c").setAttribute("aria-current", "page");
-  $("#nav-b").toggleAttribute("aria-current", bib); if (bib) $("#nav-b").setAttribute("aria-current", "page");
-  $("#btn-lista").hidden = bib;
-  if (bib) mostrarBiblioteca(false);
+  const h = location.hash;
+  const v = h === "#biblioteca" ? "b" : h === "#conversar" ? "c" : "i";
+  $("#v-inicio").hidden = v !== "i";
+  $("#v-conversar").hidden = v !== "c";
+  $("#v-biblioteca").hidden = v !== "b";
+  for (const k of ["i", "c", "b"]) { const a = $("#nav-" + k); if (k === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  fecharLista();
+  if (v === "b") mostrarBiblioteca(false);
+  if (v === "i") renderRecentes();
 }
 addEventListener("hashchange", rota);
 
@@ -255,14 +465,53 @@ $("#atalhos").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   preencher(ATALHOS[b.dataset.i][1]);
 });
+/* botões da tela inicial */
+const ACOES = {
+  conversar: ["", ""],
+  referencia: ["Referência: cataloga estas referências na Biblioteca. ", "Anexe imagens ou prints, ou cole os links."],
+  estudo: ["Estudo: guarda este material nos meus Estudos.\n\n", "Anexe o PDF, fotos do caderno ou cole o texto."],
+  quiz: ["Faz um quiz de 5 perguntas, uma por vez, sobre ", "Diga o tema, ou peça o que você tem para revisar."],
+};
+document.querySelector(".botoes").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]"); if (!b) return;
+  const [texto, dica] = ACOES[b.dataset.acao];
+  location.hash = "#conversar";
+  if (b.dataset.acao !== "conversar" && !ocupado && atual?.msgs.length) novaConversa();
+  preencher(texto); aviso(dica);
+});
+$("#ver-todas").addEventListener("click", () => { location.hash = "#conversar"; abrirLista(); });
+$("#recentes").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-id]"); if (!b || ocupado) return;
+  const c = conversas.find((x) => x.id === b.dataset.id); if (!c) return;
+  atual = c; renderMsgs(); renderLista(); location.hash = "#conversar";
+});
+function renderRecentes() {
+  const ul = $("#recentes");
+  const itens = conversas.filter((c) => c.msgs?.length).slice(0, 4);
+  const BALAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  const quando = (ms) => ms ? new Date(ms).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }) : "";
+  ul.innerHTML = itens.length
+    ? itens.map((c) => `<li><button type="button" data-id="${esc(c.id)}"><span class="bolinha">${BALAO}</span><span class="t">${esc(c.titulo)}</span><time>${esc(quando(c.atualizada))}</time></button></li>`).join("")
+    : `<li><p class="nada">Nenhuma conversa ainda. Que tal começar por uma referência?</p></li>`;
+  $("#ver-todas").hidden = !itens.length;
+}
+
+/* gaveta de conversas */
+function abrirLista() { $("#lista").classList.add("aberta"); $("#fundo-gaveta").classList.add("aberta"); $("#btn-lista").setAttribute("aria-expanded", "true"); $("#nova").focus(); }
+function fecharLista() { if (!$("#lista").classList.contains("aberta")) return; $("#lista").classList.remove("aberta"); $("#fundo-gaveta").classList.remove("aberta"); $("#btn-lista").setAttribute("aria-expanded", "false"); }
+$("#fundo-gaveta").addEventListener("click", fecharLista);
+$("#fechar-lista").addEventListener("click", () => { fecharLista(); $("#btn-lista").focus(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") fecharLista(); });
+$("#nova-topo").addEventListener("click", () => { if (!ocupado) { novaConversa(); $("#texto").focus(); } });
+
 function preencher(t) { const ta = $("#texto"); ta.value = t; ajustar(); ta.focus(); ta.setSelectionRange(t.length, t.length); }
 
 /* ---------- markdown ---------- */
 const MDCSS = `:host{display:block;font:16px/1.6 Inter,system-ui,sans-serif;color:inherit}
-h1,h2,h3,h4{font-family:Inter,sans-serif;line-height:1.25;margin:1.1em 0 .4em}h1{font-size:22px}h2{font-size:19px}h3{font-size:17px}
+h1,h2,h3,h4{font-family:Poppins,Inter,sans-serif;font-weight:600;color:#FBF8FF;line-height:1.25;margin:1.1em 0 .4em}h1{font-size:22px}h2{font-size:19px}h3{font-size:17px}
 p{margin:.5em 0}ul,ol{padding-left:1.3em;margin:.4em 0}li{margin:.2em 0}
-strong{font-weight:600}a{color:#ff6a4d}code{font-size:14px;background:#8881;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
-pre{overflow-x:auto;background:#8881;padding:10px;border-radius:10px}blockquote{margin:.6em 0;border-left:3px solid #ff6a4d;padding-left:12px;opacity:.9}
+strong{font-weight:600;color:#FBF8FF}a{color:#FFD166}code{font-size:14px;background:#ffffff14;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:#ffffff0f;padding:10px;border-radius:10px}blockquote{margin:.6em 0;border-left:3px solid #BC96E6;padding-left:12px;opacity:.9}
 table{border-collapse:collapse;display:block;overflow-x:auto}td,th{border:1px solid #8884;padding:4px 8px}hr{border:0;border-top:1px solid #8884}`;
 function pintarMd(host, texto) {
   const sr = host.shadowRoot || host.attachShadow({ mode: "open" });
@@ -288,6 +537,7 @@ function renderLista() {
   const ul = $("#conversas");
   const itens = [...conversas];
   if (atual && atual.msgs.length && !itens.some((c) => c.id === atual.id)) itens.unshift(atual);
+  if (!$("#v-inicio").hidden) renderRecentes();
   ul.innerHTML = itens.map((c) => `<li data-id="${esc(c.id)}" aria-current="${atual && c.id === atual.id}"><button type="button" class="abrir">${esc(c.titulo)}</button><button type="button" class="x" aria-label="Apagar conversa">Apagar</button></li>`).join("");
 }
 $("#conversas").addEventListener("click", (e) => {
@@ -297,10 +547,10 @@ $("#conversas").addEventListener("click", (e) => {
     if (!e.target.classList.contains("conf")) { e.target.classList.add("conf"); e.target.textContent = "Confirmar"; setTimeout(() => { e.target.classList.remove("conf"); e.target.textContent = "Apagar"; }, 3000); return; }
     apagarConversa(li.dataset.id); return;
   }
-  if (c) { atual = c; renderMsgs(); renderLista(); $("#lista").classList.remove("aberta"); }
+  if (c) { atual = c; renderMsgs(); renderLista(); fecharLista(); }
 });
-$("#nova").addEventListener("click", () => { if (!ocupado) { novaConversa(); $("#lista").classList.remove("aberta"); $("#texto").focus(); } });
-$("#btn-lista").addEventListener("click", () => $("#lista").classList.toggle("aberta"));
+$("#nova").addEventListener("click", () => { if (!ocupado) { novaConversa(); fecharLista(); $("#texto").focus(); } });
+$("#btn-lista").addEventListener("click", () => ($("#lista").classList.contains("aberta") ? fecharLista() : abrirLista()));
 
 async function apagarConversa(id) {
   conversas = conversas.filter((c) => c.id !== id);
@@ -332,7 +582,7 @@ function bolhaUsuario(m) {
 }
 function bolhaOrla(texto) {
   const d = document.createElement("div"); d.className = "msg a";
-  d.innerHTML = `<div class="av">${ONDA}</div><div class="corpo"><div class="md"></div><div class="passos"></div><div class="erro" hidden></div></div>`;
+  d.innerHTML = `<div class="av">${AVATAR}</div><div class="corpo"><div class="md"></div><div class="passos"></div><div class="erro" hidden></div></div>`;
   if (texto) pintarMd(d.querySelector(".md"), texto);
   return d;
 }
@@ -340,6 +590,7 @@ function renderMsgs() {
   const box = $("#msgs"); box.textContent = "";
   const tem = atual && atual.msgs.length;
   $("#vazio").hidden = !!tem; box.hidden = !tem;
+  $("#titulo-conversa").textContent = tem ? atual.titulo : "Nova conversa";
   if (!tem) return;
   for (const m of atual.msgs) box.append(m.r === "u" ? bolhaUsuario(m) : bolhaOrla(m.t));
   box.scrollTop = box.scrollHeight;
@@ -410,6 +661,7 @@ function aviso(t) { $("#aviso").textContent = t || ""; }
 function estadoEnvio(on) {
   ocupado = on;
   $("#enviar").hidden = on; $("#parar").hidden = !on;
+  if (on) humor("pensativa");
 }
 
 /* ---------- Notion ---------- */
@@ -1182,7 +1434,7 @@ async function enviar() {
   const box = $("#msgs");
   const b = bolhaOrla(""); box.append(b);
   const md = b.querySelector(".md"), passos = b.querySelector(".passos"), err = b.querySelector(".erro");
-  const passo = (t) => { passos.innerHTML = `<div class="passo">${esc(t)}</div>`; box.scrollTop = box.scrollHeight; };
+  const passo = (t) => { passos.innerHTML = `<div class="passo">${esc(t)}</div>`; falar(t, true); box.scrollTop = box.scrollHeight; };
   box.scrollTop = box.scrollHeight;
   estadoEnvio(true);
   docsTurno = "";
@@ -1215,10 +1467,12 @@ async function enviar() {
     if (max && fs.length > max) { const corte = ["reorganizar_caderno", "buscar_no_notion", "registrar_no_perfil", "ler_perfil", "atualizar_referencia"]; for (const n of corte) { if (fs.length <= max) break; fs = fs.filter((f) => f.name !== n); } fs = fs.slice(0, max); }
     opts.tools = fs;
   }
+  let deuCerto = false;
   try {
     const r = await sample(turnos(), opts);
     passos.textContent = ""; pintarMd(md, r.text);
     atual.msgs.push({ r: "a", t: r.text + (r.truncated ? "\n\n*(A resposta foi cortada por ser longa demais.)*" : "") });
+    deuCerto = true;
   } catch (e) {
     passos.textContent = "";
     if (e?.text) { pintarMd(md, e.text); atual.msgs.push({ r: "a", t: e.text + "\n\n*(Resposta interrompida.)*" }); }
@@ -1226,7 +1480,9 @@ async function enviar() {
     const m = msgSample(e); if (m) { err.hidden = false; err.textContent = m; }
     if (!e?.text && e?.code !== "cancelled") { atual.msgs.pop(); $("#texto").value = /^Veja (as imagens anexadas|o material anexado)\.$/.test(msg.t) ? "" : msg.t; ajustar(); }
   } finally {
+    const parou = ctl?.signal.aborted;
     estadoEnvio(false); ctl = null;
+    humor(deuCerto ? "aliviada" : "neutra", deuCerto || parou ? undefined : "Ops, travou aqui. Tenta de novo?");
     await salvarConversa();
     if (atual && atual.msgs.length - (atual.resumidoAte || 0) > JANELA + 4) resumirAntigas(atual);
     if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false);
@@ -1258,7 +1514,7 @@ function filtrarGrade() {
   vistos = buscar(itens, $("#busca").value, f);
   $("#conta").textContent = itens.length ? (vistos.length === itens.length ? `${itens.length} ${itens.length === 1 ? "item" : "itens"}` : `${vistos.length} de ${itens.length}`) : "";
   if (!itens.length) {
-    $("#grade").innerHTML = `<div class="vazio-bib"><svg viewBox="0 0 180 90" aria-hidden="true"><rect x="10" y="20" width="50" height="60" rx="6" fill="#0b3a4a"/><rect x="65" y="10" width="50" height="70" rx="6" fill="#2a8c97"/><rect x="120" y="28" width="50" height="52" rx="6" fill="#ff6a4d"/><path d="M0 86h180" stroke="#8fd3d6" stroke-width="4"/></svg><h2>Sua biblioteca ainda está vazia</h2><p>Mande referências na conversa que a Orla cataloga aqui, com categorias, paleta e palavras-chave.</p><button type="button" id="comecar">Catalogar a primeira</button></div>`;
+    $("#grade").innerHTML = `<div class="vazio-bib"><img src="${img("orla-pensativa")}" alt=""><h2>Sua biblioteca ainda está vazia</h2><p>Mande referências na conversa que eu catalogo aqui, com categorias, paleta e palavras-chave.</p><button type="button" id="comecar">Catalogar a primeira</button></div>`;
     return;
   }
   $("#grade").innerHTML = vistos.length ? vistos.map(cartao).join("") : `<p class="estado">Nada encontrado com essa busca.</p>`;
@@ -1275,7 +1531,7 @@ $("#busca").addEventListener("input", filtrarGrade);
 FILTROS.forEach(([id]) => $("#" + id).addEventListener("change", filtrarGrade));
 $("#recarregar").addEventListener("click", () => mostrarBiblioteca(true));
 $("#grade").addEventListener("click", (e) => {
-  if (e.target.id === "comecar") { location.hash = "#conversar"; preencher(ATALHOS[0][1]); return; }
+  if (e.target.id === "comecar") { location.hash = "#conversar"; preencher(ACOES.referencia[0]); aviso(ACOES.referencia[1]); return; }
   const b = e.target.closest("button[data-i]"); if (!b) return;
   const it = vistos[+b.dataset.i]; if (!it) return;
   location.hash = "#conversar";
@@ -1308,11 +1564,12 @@ async function iniciar() {
     const carregadas = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((c) => Array.isArray(c.msgs));
     carregadas.sort((a, b) => (b.atualizada || 0) - (a.atualizada || 0));
     conversas = carregadas.concat(conversas.filter((c) => !carregadas.some((x) => x.id === c.id)));
-    renderLista();
+    renderLista(); renderRecentes();
   } catch (e) { console.warn(e); $("#nota-db").textContent = "Não consegui carregar as conversas antigas."; }
 }
 novaConversa();
 rota();
+renderRecentes();
 iniciar();
 }
 </script>
