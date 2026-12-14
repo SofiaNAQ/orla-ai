@@ -62,3 +62,7 @@ plugins/orla/
 1. **Agora:** plugin com as skills e a Biblioteca Orla no Notion. Testar com o time.
 2. **Depois:** ajustar persona e taxonomia com o uso real, adicionar testes automáticos das skills (evals).
 3. **Futuro:** app web próprio da Orla (para designers sem conta do Claude), reaproveitando estas skills.
+
+## App da Orla (tela)
+
+A pasta `app-local/` tem a tela da Orla, publicada como app no Claude: conversa à esquerda, biblioteca visual ao lado, tudo ligado ao Notion e ao plano do Claude de quem usa (sem API paga). Depois de mudar habilidades ou o visual (`app-local/template.html`), rode `node app-local/build.mjs` e publique `app-local/index.html` de novo.

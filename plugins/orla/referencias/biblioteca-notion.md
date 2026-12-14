@@ -49,5 +49,6 @@ Use estes valores primeiro. Crie um novo valor só quando nenhum servir, e avise
 - Antes de criar, procure se o item (mesmo link ou mesmo nome) já existe. Se existir, atualize em vez de duplicar.
 - Palavras-chave sempre em minúsculas e no singular, em português (mantenha termos técnicos em inglês quando forem o uso corrente, como "dark mode").
 - Nunca invente autoria, ano ou fonte. Na dúvida, deixe em branco e diga isso ao designer.
+- Pelo conector, o Notion só aceita em campos de multisseleção (Palavras-chave, Estilo, Mood, Setor, Técnicas) opções que já existem. Para usar um valor novo, primeiro adicione a opção ao banco (atualizar a fonte de dados com `ALTER COLUMN "Palavras-chave" SET MULTI_SELECT(...)`, listando TODAS as opções que já existem, com suas cores, mais as novas; opção omitida é apagada). Disciplina e Tipo usam só a lista fixa.
 - No plano gratuito do Notion, arquivos acima de 5 MB não sobem. Para PDFs grandes, registre o item com o link (Drive, Dropbox) e peça o PDF anexado na conversa quando for preciso lê-lo.
 - Mostre ao designer a catalogação proposta antes de salvar quando forem vários itens de uma vez, ou quando houver dúvida sobre categorias.
