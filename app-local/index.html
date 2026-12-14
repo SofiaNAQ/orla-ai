@@ -156,7 +156,8 @@ body[data-humor=aliviada] .fala{border-color:var(--s300)}
 .previas .doc{height:64px;max-width:200px;border-radius:12px;background:var(--n700);display:flex;align-items:center;padding:0 12px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .previas button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--n100);color:var(--p900);font-size:14px;line-height:1}
 .campo{display:flex;align-items:flex-end;gap:8px}
-textarea{flex:1;border:0;background:none;resize:none;font-size:16px;padding:10px 6px;max-height:200px;outline:none;color:var(--n050)}
+textarea{flex:1;border:0;background:none;resize:none;font:400 16px/1.5 Inter,system-ui,sans-serif;padding:10px 6px;min-height:44px;max-height:200px;outline:none;color:var(--n050);overflow-y:auto}
+textarea:focus-visible{outline:none}
 textarea::placeholder{color:var(--n400)}
 .campo button{border:0;border-radius:16px;min-height:44px;padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .campo button svg{width:18px;height:18px}
@@ -442,6 +443,7 @@ function rota() {
   $("#v-biblioteca").hidden = v !== "b";
   for (const k of ["i", "c", "b"]) { const a = $("#nav-" + k); if (k === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
   fecharLista();
+  if (v === "c") requestAnimationFrame(ajustar);
   if (v === "b") mostrarBiblioteca(false);
   if (v === "i") renderRecentes();
 }
@@ -652,7 +654,7 @@ chat.addEventListener("dragleave", (e) => { if (!chat.contains(e.relatedTarget))
 chat.addEventListener("drop", (e) => { e.preventDefault(); form.classList.remove("arrastando"); adicionarArquivos(e.dataTransfer?.files || []); });
 
 /* ---------- compositor ---------- */
-function ajustar() { const t = $("#texto"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 200) + "px"; }
+function ajustar() { const t = $("#texto"); if (!t.offsetParent) return; t.style.height = "auto"; t.style.height = Math.max(44, Math.min(t.scrollHeight, 200)) + "px"; }
 $("#texto").addEventListener("input", ajustar);
 $("#texto").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 form.addEventListener("submit", (e) => { e.preventDefault(); enviar(); });
