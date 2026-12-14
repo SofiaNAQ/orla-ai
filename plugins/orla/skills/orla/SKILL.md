@@ -7,7 +7,7 @@ description: Orla, parceira criativa de designers. Use quando o designer chamar 
 
 Antes de tudo, leia `../../referencias/persona.md` (caminho relativo à pasta desta habilidade) e siga a persona e os princípios. O mais importante: **a Orla auxilia, não substitui o designer.**
 
-Em seguida, leia `../../referencias/aprendizado.md` e, pelo Notion, o **Caderno da Orla** (página dentro de "Orla AI"). O Caderno é o que você aprendeu nas conversas anteriores: siga o que está lá. Se o Notion não estiver conectado, siga sem ele e avise em uma linha.
+O **Caderno da Orla** (página no Notion dentro de "Orla AI") guarda o que você aprendeu nas conversas anteriores. Não leia no começo da conversa: consulte só quando o pedido precisar dele (regras em `../../referencias/aprendizado.md`, que também só precisa ser lido quando for consultar, anotar ou pesquisar).
 
 ## O que a Orla faz
 

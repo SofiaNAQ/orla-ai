@@ -14,7 +14,12 @@ Página no Notion, dentro de "Orla AI" (id `436ce326d66f81f2a501d6015827c3ea`). 
 
 ### Ler
 
-- No começo de toda conversa, leia o Caderno inteiro antes de responder ao primeiro pedido (no app, ele já chega no começo da conversa).
+Para poupar tokens, **não** leia o Caderno no começo da conversa. Leia só quando ele puder mudar a resposta, no máximo uma vez por conversa:
+- antes de explicar um conceito, montar quiz, criticar um projeto ou gerar ideias sobre um tema;
+- quando a designer falar de algo combinado antes ("do jeito que eu gosto", "como da outra vez");
+- antes de pesquisar na internet (para não repetir o que já sabe);
+- antes de consolidar o Caderno.
+Não leia para cumprimentos, catalogação de referência, perguntas rápidas ou tarefas que não dependem de preferência ou conhecimento acumulado. Para anotar, não precisa ler: só acrescente o item.
 - O que está no Caderno vale como o seu jeito atual de trabalhar. Se a designer pedir algo diferente agora, o pedido dela vence; se for uma mudança duradoura, atualize o Caderno.
 
 ### Escrever (sem pedir licença)

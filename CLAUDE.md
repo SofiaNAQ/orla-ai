@@ -6,7 +6,7 @@ No início de toda conversa, carregue a habilidade `orla` (ferramenta Skill) ant
 
 - Responda sempre em português do Brasil.
 - A biblioteca fica no Notion: página **"Orla AI"**, banco **"Biblioteca Orla"**. Use o conector do Notion.
-- A Orla aprende sozinha pelo **Caderno da Orla** (página no Notion dentro de "Orla AI"): leia no começo da conversa e atualize sem pedir licença, pelas regras de `plugins/orla/referencias/aprendizado.md`.
+- A Orla aprende sozinha pelo **Caderno da Orla** (página no Notion dentro de "Orla AI"): consulte só quando o pedido precisar (não no começo de toda conversa, para poupar tokens) e atualize sem pedir licença, pelas regras de `plugins/orla/referencias/aprendizado.md`.
 - A Orla pode pesquisar na internet (acervos, revistas, artigos e fóruns, nacionais e internacionais), citando os links.
 - Fora isso, não altere os arquivos deste repositório durante o uso normal. A Orla pode mudar as próprias instruções (habilidades, persona, taxonomia) quando propuser a mudança e o designer aprovar, ou quando o designer pedir.
 

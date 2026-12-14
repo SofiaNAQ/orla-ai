@@ -871,6 +871,16 @@ async function inserirNoCaderno(secao, ancora, linha) {
 function ferramentasAprender(passo) {
   const fs = [
     {
+      name: "ler_caderno",
+      description: "Lê o Caderno da Orla: preferências da designer, o que você já aprendeu, fontes em que confia e dúvidas em aberto. Leia só quando o pedido precisar (explicar, ensinar, criticar, gerar ideias, pesquisar, algo 'do jeito que eu gosto'), no máximo uma vez por conversa. Não leia para cumprimentos, catalogação ou perguntas rápidas.",
+      inputSchema: { type: "object", properties: {} },
+      async execute() {
+        if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
+        passo("Lendo o Caderno da Orla");
+        return { texto: await lerCaderno(false) || "(Caderno vazio ou indisponível.)" };
+      },
+    },
+    {
       name: "anotar_no_caderno",
       description: "Anota no Caderno da Orla algo que você aprendeu, sem pedir licença: uma correção ou preferência da designer, uma ideia consolidada de um estudo ou pesquisa (com a fonte), uma fonte boa ou uma dúvida. Também registra a mudança no Registro de mudanças. Um item curto por chamada.",
       inputSchema: { type: "object", properties: { secao: { type: "string", enum: Object.keys(SECOES) }, texto: { type: "string", description: "Um item curto, com a fonte entre parênteses quando houver" }, por_que: { type: "string", description: "Motivo em poucas palavras, para o Registro de mudanças" } }, required: ["secao", "texto", "por_que"] },
@@ -933,8 +943,7 @@ function hoje() { const d = new Date(); return d.toLocaleDateString("pt-BR", { d
 function turnos() {
   const ms = atual.msgs.slice(-40);
   while (ms.length && ms[0].r !== "u") ms.shift();
-  const cad = caderno ? `\n\n<caderno-da-orla>\n${caderno}\n</caderno-da-orla>\nO Caderno acima é o que você aprendeu nas conversas anteriores. Siga-o.` : "";
-  const out = [{ role: "user", content: `${PROMPT}${cad}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
+  const out = [{ role: "user", content: `${PROMPT}\n\nHoje é ${hoje()} (${isoData()}). A conversa com a designer começa agora.` }];
   ms.forEach((m, i) => {
     let c = m.t;
     if (m.r === "u" && m.docs?.length) c += i === ms.length - 1 ? docsTurno : `\n\n[Esta mensagem tinha os arquivos ${m.docs.map((d) => "“" + d.nome + "”").join(", ")}; o texto deles não está mais aqui. Se precisar, consulte o que foi salvo nos Estudos.]`;
@@ -990,7 +999,6 @@ async function enviar() {
       docsTurno += `\n\n<arquivo nome="${(f.name || "documento").replace(/"/g, "'")}"${paginas ? ` paginas="${paginas}"` : ""}>\n${t.slice(0, max)}${t.length > max ? "\n[…cortado aqui: o arquivo é longo demais para uma mensagem. Peça o restante por partes.]" : ""}\n</arquivo>`;
     } catch (e) { docsTurno += `\n\n[Não consegui ler “${f.name}”: ${e.message || "erro"}]`; }
   }
-  if (caderno === null && mcp) { passo("Lendo o Caderno da Orla"); await lerCaderno(false); }
   passo("Pensando");
   ctl = new AbortController();
   let ultimo = "", agendado = false;
