@@ -1842,7 +1842,8 @@ async function iniciar() {
     limites = await s.limits().catch(() => null);
     if (!limites?.images) $("#clip").hidden = true;
   });
-  C.use("mcp").then((m) => { mcp = m && new Proxy(m, { get(t, k) { const v = t[k]; if (k === "callTool") return (...a) => comPrazo(v.apply(t, a), 90000, { code: "server_unavailable" }); return typeof v === "function" ? v.bind(t) : v; } }); if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false); });
+  C.use("mcp").then((m) => { /* o objeto do conector é congelado: embrulha num objeto novo, sem mexer nele */
+    mcp = m && { callTool: (...a) => comPrazo(m.callTool(...a), 90000, { code: "server_unavailable" }) }; if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false); });
   C.use("desktop").then(async (d) => {
     d?.app?.dock?.setIcon(img("orla-icone")).catch(() => {});
     const st = await d?.install?.state?.().catch(() => null);
