@@ -453,10 +453,12 @@ function piscar() {
 piscar();
 
 let sample = null, mcp = null, db = null, uid = null, limites = null;
-let conversas = [], atual = null, anexos = [], ctl = null, ocupado = false, docsTurno = "";
+let conversas = [], atual = null, anexos = [], ctl = null, ocupado = false, docsTurno = "", turnoId = 0;
 let biblioteca = null, carregando = null;
 let fila = Promise.resolve();
-const emFila = (fn) => { const p = fila.then(fn, fn); fila = p.catch(() => {}); return p; };
+/* nenhuma etapa pode prender a conversa para sempre */
+const comPrazo = (p, ms, erro) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(erro), ms); })]).finally(() => clearTimeout(t)); };
+const emFila = (fn) => { const job = () => comPrazo(Promise.resolve().then(fn), 150000, new Error("O Notion demorou demais para responder. Tente de novo.")); const p = fila.then(job, job); fila = p.catch(() => {}); return p; };
 
 /* ---------- navegação ---------- */
 function rota() {
@@ -688,7 +690,11 @@ function ajustar() { const t = $("#texto"); if (!t.offsetParent) return; t.style
 $("#texto").addEventListener("input", ajustar);
 $("#texto").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
 form.addEventListener("submit", (e) => { e.preventDefault(); enviar(); });
-$("#parar").addEventListener("click", () => ctl?.abort());
+$("#parar").addEventListener("click", () => {
+  ctl?.abort();
+  /* se alguma etapa não obedecer ao cancelamento, libera a conversa mesmo assim */
+  setTimeout(() => { if (ocupado) { turnoId++; estadoEnvio(false); ctl = null; document.querySelectorAll("#msgs .passos").forEach((x) => (x.textContent = "")); humor("neutra"); aviso("Cancelei. Pode mandar a próxima mensagem."); } }, 2000);
+});
 function aviso(t) { $("#aviso").textContent = t || ""; }
 function estadoEnvio(on) {
   ocupado = on;
@@ -905,7 +911,7 @@ async function fazerMiniatura(f) {
 async function guardarMiniatura(urlPag, n, nome) {
   const f = imgsTurno[(Number(n) || 1) - 1]; const id = idPagina(urlPag); const pasta = pastaMini();
   if (!f || !id || !pasta) return false;
-  try { const img = await fazerMiniatura(f); await db.doc(`${pasta}/${id}`).set({ img, nome: String(nome || ""), em: Date.now() }); if (miniaturas) miniaturas.set(id, img); return true; }
+  try { const img = await comPrazo(fazerMiniatura(f), 20000, new Error("miniatura demorou")); await comPrazo(db.doc(`${pasta}/${id}`).set({ img, nome: String(nome || ""), em: Date.now() }), 20000, new Error("gravação demorou")); if (miniaturas) miniaturas.set(id, img); return true; }
   catch (e) { console.warn(e); return false; }
 }
 async function carregarMiniaturas() {
@@ -1490,7 +1496,7 @@ function nivelModelo(texto, anexos) {
   return "quick";
 }
 async function enviar() {
-  if (ocupado) return;
+  if (ocupado) { aviso("A Orla ainda está terminando a mensagem anterior. Espere ou clique em Parar."); return; }
   const texto = $("#texto").value.trim();
   if (!texto && !anexos.length) return;
   if (!sample) { aviso("A Orla só funciona aberta dentro do Claude."); return; }
@@ -1522,6 +1528,7 @@ async function enviar() {
     } catch (e) { docsTurno += `\n\n[Não consegui ler “${f.name}”: ${e.message || "erro"}]`; }
   }
   passo("Pensando");
+  const meu = ++turnoId, conv = atual;
   ctl = new AbortController();
   let ultimo = "", agendado = false;
   const opts = {
@@ -1544,15 +1551,17 @@ async function enviar() {
   try {
     const r = await sample(turnos(), opts);
     passos.textContent = ""; pintarMd(md, r.text);
-    atual.msgs.push({ r: "a", t: r.text + (r.truncated ? "\n\n*(A resposta foi cortada por ser longa demais.)*" : "") });
+    conv.msgs.push({ r: "a", t: r.text + (r.truncated ? "\n\n*(A resposta foi cortada por ser longa demais.)*" : "") });
     deuCerto = true;
   } catch (e) {
     passos.textContent = "";
-    if (e?.text) { pintarMd(md, e.text); atual.msgs.push({ r: "a", t: e.text + "\n\n*(Resposta interrompida.)*" }); }
+    if (meu !== turnoId) return;
+    if (e?.text) { pintarMd(md, e.text); conv.msgs.push({ r: "a", t: e.text + "\n\n*(Resposta interrompida.)*" }); }
     else if (e?.code === "refused") md.textContent = "";
     const m = msgSample(e); if (m) { err.hidden = false; err.textContent = m; }
-    if (!e?.text && e?.code !== "cancelled") { atual.msgs.pop(); $("#texto").value = /^Veja (as imagens anexadas|o material anexado)\.$/.test(msg.t) ? "" : msg.t; ajustar(); }
+    if (!e?.text && e?.code !== "cancelled") { conv.msgs.pop(); $("#texto").value = /^Veja (as imagens anexadas|o material anexado)\.$/.test(msg.t) ? "" : msg.t; ajustar(); }
   } finally {
+    if (meu !== turnoId) { await salvarConversa(conv); return; }
     const parou = ctl?.signal.aborted;
     estadoEnvio(false); ctl = null;
     humor(deuCerto ? "aliviada" : "neutra", deuCerto || parou ? undefined : "Ops, travou aqui. Tenta de novo?");
@@ -1636,7 +1645,7 @@ async function iniciar() {
     limites = await s.limits().catch(() => null);
     if (!limites?.images) $("#clip").hidden = true;
   });
-  C.use("mcp").then((m) => { mcp = m; if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false); });
+  C.use("mcp").then((m) => { mcp = m && new Proxy(m, { get(t, k) { const v = t[k]; if (k === "callTool") return (...a) => comPrazo(v.apply(t, a), 90000, { code: "server_unavailable" }); return typeof v === "function" ? v.bind(t) : v; } }); if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false); });
   C.use("desktop").then(async (d) => {
     d?.app?.dock?.setIcon(img("orla-icone")).catch(() => {});
     const st = await d?.install?.state?.().catch(() => null);
