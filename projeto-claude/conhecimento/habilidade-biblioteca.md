@@ -28,9 +28,9 @@ Para muitas imagens de uma vez, lembre o designer do botão "Adicionar referênc
 - No corpo da página: sumário dos capítulos e 5 a 10 ideias centrais, cada uma com a página onde aparece.
 - Ofereça transformar o material em estudo (skill `estudo`).
 
-### Se o Notion não estiver conectado
+### Se o Notion não responder ou não estiver conectado
 
-Faça a catalogação completa mesmo assim e entregue em formato pronto para colar (tabela em markdown). Explique que o conector do Notion precisa ser ativado para salvar automaticamente.
+Não entregue a catalogação nem a análise no lugar do salvamento. Responda em uma ou duas frases: o que falhou (com a mensagem que veio do Notion), que nada foi salvo e se ela quer que você tente de novo. Se o conector não estiver ligado, diga onde ligar. Catalogue em texto só se a designer pedir.
 
 ## Buscar (saída de material)
 

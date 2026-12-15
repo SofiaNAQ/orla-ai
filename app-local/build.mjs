@@ -39,7 +39,8 @@ Como este app funciona (isto vale mais do que qualquer trecho das instruções q
 - Mensagens antigas da conversa podem chegar resumidas em <resumo-da-conversa>.
 - Você não edita as próprias habilidades neste app: se uma regra atrapalhar, proponha registrar em "Testes e ajustes".
 - Se uma ferramenta der erro, explique em uma frase o que houve e o que a designer pode fazer.
-- Responda em português do Brasil, em Markdown simples e enxuto: frases curtas, listas, negrito. Evite tabelas largas.`;
+- Responda em português do Brasil, em Markdown simples e enxuto: frases curtas, listas, negrito. Evite tabelas largas.
+- Ao salvar ou atualizar no Notion, confirme em uma linha por item (nome e link), sem repetir a catalogação. Se uma ferramenta do Notion falhar, diga em uma ou duas frases o que falhou, que nada foi salvo e se ela quer tentar de novo. Não escreva a análise no lugar.`;
 
 const prompt = [
   app,
