@@ -893,9 +893,16 @@ async function guardarMiniatura(urlPag, n, nome) {
 }
 async function carregarMiniaturas() {
   if (miniaturas) return miniaturas;
-  const pasta = pastaMini(); if (!pasta) return new Map();
-  try { const snap = await db.collection(pasta).get(); miniaturas = new Map(snap.docs.map((d) => [d.id, d.data().img]).filter(([, v]) => typeof v === "string" && v.startsWith("data:image/"))); }
-  catch (e) { console.warn(e); return new Map(); }
+  const mapa = new Map();
+  /* imagens importadas dos links (Pinterest), guardadas como arquivos do app em mini/ */
+  try { const r = await fetch("mini/lista.json"); if (r.ok) for (const id of await r.json()) if (/^[0-9a-f]{32}$/.test(id)) mapa.set(id, `mini/${id}.webp`); }
+  catch (e) { console.warn(e); }
+  const pasta = pastaMini();
+  if (pasta) {
+    try { const snap = await db.collection(pasta).get(); for (const d of snap.docs) { const v = d.data().img; if (typeof v === "string" && v.startsWith("data:image/")) mapa.set(d.id, v); } }
+    catch (e) { console.warn(e); if (!mapa.size) return mapa; }
+  }
+  miniaturas = mapa;
   return miniaturas;
 }
 function ferramentas(passo) {

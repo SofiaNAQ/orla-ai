@@ -65,6 +65,10 @@ plugins/orla/
 
 ## App da Orla (tela)
 
-A pasta `app-local/` tem a tela da Orla, publicada como app no Claude: conversa à esquerda, biblioteca visual ao lado, tudo ligado ao Notion e ao plano do Claude de quem usa (sem API paga). Depois de mudar habilidades ou o visual (`app-local/template.html`), rode `node app-local/build.mjs` e publique `app-local/index.html` de novo.
+A pasta `app-local/` tem a tela da Orla, publicada como app no Claude (artifact "Orla"): início com a Orla, conversa e a Biblioteca em galeria de imagens, tudo ligado ao Notion e ao plano do Claude de quem usa (sem API paga). O visual fica em `app-local/template.html`, que é a base do app publicado.
 
 A tela tem três partes: **Início** (a Orla grande ao lado dos botões Conversar, Adicionar referências, Adicionar estudo e Estudar com quizzes), **Conversar** (a Orla muda de expressão: neutra em repouso, pensativa enquanto trabalha, aliviada quando termina, e pisca de vez em quando) e **Biblioteca**. As imagens ficam em `app-local/imagens/` (WebP) e o `build.mjs` embute tudo no `index.html`. Os quadros `*-piscando.webp` são as expressões neutra e pensativa de olhos fechados, usados no piscar.
+
+- Depois de mudar habilidades ou o visual, rode `node app-local/build.mjs` e publique `app-local/index.html` de novo. Antes, confira se a versão publicada não tem mudanças mais novas que o repositório: o app também é editado direto no Claude.
+- As imagens da galeria das referências do Pinterest ficam em `app-local/mini/` (uma miniatura por página do Notion, listadas em `mini/lista.json`). O app não carrega imagens de outros sites, por isso elas são arquivos do próprio app. Para buscar as de pins novos, acrescente `<id da página> <número do pin>` em `mini/pins.txt`, rode `python3 -I app-local/miniaturas.py` e publique `mini/lista.json` e os `.webp` novos.
+- Imagens mandadas na conversa do app viram miniatura sozinhas (ficam guardadas no app, com prioridade sobre as de `mini/`).
