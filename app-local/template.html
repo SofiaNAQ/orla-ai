@@ -923,7 +923,7 @@ const CAMPOS = {
   nome: { type: "string" }, tipo: { type: "string", enum: ["Referência visual", "Projeto/case", "Livro", "Artigo", "Vídeo/palestra", "Ferramenta/recurso", "Briefing"] },
   disciplina: S, estilo: S, mood: S, setor: S, tecnicas: S, palavras_chave: S,
   paleta: { type: "string", description: "3 a 6 cores em hex, da mais para a menos dominante, separadas por vírgula" },
-  link: { type: "string" }, autor: { type: "string" }, ano: { type: "number" },
+  link: { type: "string", description: "Só se a designer pedir para guardar o link" }, autor: { type: "string" }, ano: { type: "number" },
   por_que: { type: "string", description: "Por que a designer guardou, nas palavras dela" },
   resumo: { type: "string", description: "O que tem de interessante, 2 ou 3 linhas" },
   status: { type: "string", enum: ["Novo", "Catalogado", "Estudado"] },
@@ -1696,7 +1696,7 @@ function pedidoCatalogo(n, sch) {
   const l = (nome) => opcoesDe(sch, nome).join(", ");
   return `Você cataloga referências visuais de uma designer para a biblioteca dela. Há ${n} imagem(ns), nesta ordem. Devolva um array JSON com um objeto por imagem, na mesma ordem:
 {"nome": "nome curto e descritivo em português, até 60 caracteres", "tipo": "um de: ${l("Tipo")}", "disciplina": [de: ${l("Disciplina")}], "estilo": [de: ${l("Estilo")}], "mood": [de: ${l("Mood")}], "setor": [de: ${l("Setor")}; vazio se não der para saber], "tecnicas": [de: ${l("Técnicas")}], "palavras_chave": [5 a 8, minúsculas, singular, em português; prefira estas quando servirem: ${l("Palavras-chave")}], "paleta": "3 a 6 hex das cores dominantes, da mais para a menos dominante, separados por vírgula", "autor": "só se o nome estiver escrito na imagem; senão vazio", "resumo": "1 ou 2 frases objetivas: o que é e o que tem de interessante"}
-Use só valores das listas (palavras_chave podem ser novas). Não invente autor, ano nem fonte. Devolva só o JSON.`;
+Preencha só o que for evidente na imagem: deixe vazio o que não fizer sentido. Use só valores das listas (palavras_chave podem ser novas). Não invente autor, ano nem fonte. Devolva só o JSON.`;
 }
 async function pedirJson(texto, opts) {
   if (typeof sample.json === "function") return sample.json(texto, opts);
@@ -1731,7 +1731,6 @@ ${n.dados.paleta ? `<p class="cores-n">${coresDe({ paleta: n.dados.paleta }).map
 <p class="info">${esc(n.dados.palavras_chave.join(", "))}</p>
 ${n.dup ? `<p class="info aviso-n">Já existe “${esc(n.dup)}” na biblioteca.</p>` : ""}
 <input type="text" data-i="${i}" data-k="porque" value="${esc(n.porque)}" placeholder="Por que guardou? (opcional)" aria-label="Por que é referência">
-<input type="url" data-i="${i}" data-k="link" value="${esc(n.link)}" placeholder="Link de origem (opcional)" aria-label="Link de origem">
 </div>` : `<div class="campos"><p class="info">${n.erro ? esc(n.erro) : "Catalogando…"}</p></div>`}</div>`).join("")}</div>
 <div class="rodape"><button type="button" class="cancelar">Cancelar</button><button type="button" class="salvar"${ok && pronto ? "" : " disabled"}>Salvar ${ok} na biblioteca</button></div>`;
 }
@@ -1742,7 +1741,7 @@ function fecharNovas() {
 }
 async function catalogarNovas(fs) {
   const meu = ++loteId;
-  novas = fs.map((f) => ({ f, url: URL.createObjectURL(f), dados: null, incluir: true, porque: "", link: "" }));
+  novas = fs.map((f) => ({ f, url: URL.createObjectURL(f), dados: null, incluir: true, porque: "" }));
   pintarNovas("Catalogando…");
   $("#novas").showModal();
   try {
@@ -1782,7 +1781,7 @@ async function salvarNovas() {
   try {
     await carregarBiblioteca(false);
     const semVazios = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !(Array.isArray(v) && !v.length)));
-    const todos = sel.map((n) => propriedades({ status: "Catalogado", ...semVazios(n.dados), nome: n.dados.nome.trim() || "Referência sem nome", por_que: n.porque.trim(), link: n.link.trim() }));
+    const todos = sel.map((n) => propriedades({ status: "Catalogado", ...semVazios(n.dados), nome: n.dados.nome.trim() || "Referência sem nome", por_que: n.porque.trim() }));
     const multis = {};
     for (const t of todos) for (const [k, v] of Object.entries(t.multis)) multis[k] = [...new Set([...(multis[k] || []), ...v])];
     btn.textContent = "Preparando…";

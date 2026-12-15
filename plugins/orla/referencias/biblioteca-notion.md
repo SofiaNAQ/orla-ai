@@ -25,7 +25,7 @@ A mesma página tem o banco **"Testes e ajustes"** (campos: Situação, Avaliaç
 | Técnicas | multisseleção | Recursos usados (grid modular, colagem, tipografia expressiva...) |
 | Paleta | texto | 3 a 6 cores em hex, da mais para a menos dominante |
 | Palavras-chave | multisseleção | Termos livres que ajudam a achar o item depois |
-| Link | URL | Origem (site, Behance, Pinterest, Are.na, artigo) |
+| Link | URL | Opcional. Só quando a designer pedir, ou para site ou artigo que só se acha pelo endereço |
 | Arquivo | arquivos | Imagem, PDF, vídeo enviado |
 | Autor/Estúdio | texto | Quem fez, quando se sabe. "Desconhecido" quando não |
 | Ano | número | Ano do trabalho, quando se sabe |
@@ -50,7 +50,7 @@ Use estes valores primeiro. Crie um novo valor só quando nenhum servir, e avise
 
 ## Regras ao salvar
 
-- Antes de criar, procure se o item (mesmo link ou mesmo nome) já existe. Se existir, atualize em vez de duplicar.
+- Antes de criar, procure se o item (mesmo nome, ou mesmo link quando houver) já existe. Se existir, atualize em vez de duplicar.
 - Palavras-chave sempre em minúsculas e no singular, em português (mantenha termos técnicos em inglês quando forem o uso corrente, como "dark mode").
 - Nunca invente autoria, ano ou fonte. Na dúvida, deixe em branco e diga isso ao designer.
 - **Não leia o esquema do banco para salvar.** A leitura traz todas as opções de palavras-chave e custa caro. O esquema e a taxonomia estão neste arquivo.

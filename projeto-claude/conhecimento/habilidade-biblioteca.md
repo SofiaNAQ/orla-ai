@@ -12,9 +12,10 @@ Para cada item enviado (anexo, link ou texto):
 
 1. **Olhe o material de verdade.** Abra a imagem, leia a página do link ou as primeiras páginas do PDF. Se não conseguir acessar um link, diga isso e peça um print ou o arquivo.
 2. **Descreva objetivamente** o que vê: suporte, elementos, tipografia, cores, composição.
-3. **Classifique** com a taxonomia: Tipo, Disciplina, Estilo, Mood, Setor, Técnicas, Paleta (hex aproximado das cores dominantes) e 5 a 10 palavras-chave.
+3. **Classifique só com o que é relevante** para achar e usar a referência depois. Tipo e Disciplina sempre. Estilo, Mood, Técnicas e Paleta (hex aproximado das cores dominantes) quando fizerem sentido. Setor, Autor/Estúdio e Ano só quando estiverem claros. De 5 a 8 palavras-chave. Não preencha campo por preencher.
+   - **Link não é necessário.** Não peça e não salve o link de cada referência. Salve o link só se a designer pedir, ou se o item for um site ou artigo que só se acha pelo endereço.
 4. **Escreva "Por que é referência"**: o que vale aprender ou levar daqui, em 2 a 3 frases.
-5. **Verifique duplicatas** só pelo link ou pelo nome (busca do Notion com esse termo). Nunca leia a biblioteca inteira para isso.
+5. **Verifique duplicatas** pelo nome (ou pelo link, se houver um), com a busca do Notion. Nunca leia a biblioteca inteira para isso.
 6. **Salve** no banco "Biblioteca Orla" com Status "Catalogado", direto na fonte de dados (o endereço está em `biblioteca-notion.md`), sem ler o esquema antes. A descrição e a análise vão em "Resumo da Orla" e "Por que é referência". Escreva análise longa no corpo da página só quando o designer pedir uma análise.
    - Se o designer mandar vários itens de uma vez, mostre primeiro uma tabela curta com a catalogação proposta e, depois que ele confirmar ou ajustar, salve todos numa chamada só.
    - Para um item só e sem dúvidas, salve direto.
