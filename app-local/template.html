@@ -404,6 +404,8 @@ const EST_ID = "436ce326-d66f-81e1-b01b-000bb167c8ee";
 const PERFIL = "436ce326d66f810cbd88eaffbdee4f35";
 const CADERNO = "436ce326d66f81f2a501d6015827c3ea";
 const PROJ = "collection://436ce326-d66f-8198-a9f9-000b7e42e2f6";
+/* visualizações dos bancos: ler por elas não gasta a cota de consultas do plano grátis do Notion */
+const VIEW_BIB = "view://436ce326-d66f-81e5-96cb-000cf2dd7bf1", VIEW_EST = "view://436ce326-d66f-816b-be90-000c5fdfee63", VIEW_PROJ = "view://436ce326-d66f-81d6-b787-000c4a4ae45b";
 const PROJ_ID = "436ce326-d66f-8198-a9f9-000b7e42e2f6";
 const NOTION = "Notion";
 const $ = (s) => document.querySelector(s);
@@ -752,23 +754,38 @@ function item(row) {
     status: txt(campo(row, "Status")),
   };
 }
+/* Lê todas as linhas de um banco. Primeiro pela visualização (fora da cota); se falhar, pelo modo rows. */
+async function lerBanco(view, ds, ordem) {
+  const ler = async (modo) => {
+    const linhas = []; let cursor = null;
+    for (let i = 0; i < 10; i++) {
+      const data = modo === "view"
+        ? { mode: "view", view_url: view, page_size: 100 }
+        : { mode: "rows", data_source_url: ds, limit: 100, sort: [{ property: ordem, direction: "descending" }] };
+      if (cursor) data.start_cursor = cursor;
+      const r = await mcp.callTool(NOTION, "notion-query-data-sources", { data }, { cache: false });
+      const p = payloadDe(r) || {};
+      linhas.push(...(p.results || p.rows || []));
+      if (!p.has_more || !p.next_cursor) break;
+      cursor = p.next_cursor;
+    }
+    return linhas;
+  };
+  let linhas;
+  try { linhas = await ler("view"); }
+  catch (e) {
+    console.warn("leitura pela visualização falhou", e);
+    try { linhas = await ler("rows"); } catch (e2) { throw erroMcp(e2); }
+  }
+  const quando = (x) => String(campo(x, ordem) || "");
+  return linhas.sort((a, b) => quando(b).localeCompare(quando(a)));
+}
 async function carregarBiblioteca(forcar) {
   if (biblioteca && !forcar) return biblioteca;
   if (carregando) return carregando;
   carregando = (async () => {
     if (!mcp) throw new Error("O Notion não está disponível nesta tela. Abra a Orla pelo Claude.");
-    const itens = []; let cursor = null;
-    for (let i = 0; i < 5; i++) {
-      const data = { mode: "rows", data_source_url: DS, limit: 100, sort: [{ property: "Adicionado em", direction: "descending" }] };
-      if (cursor) data.start_cursor = cursor;
-      let r;
-      try { r = await mcp.callTool(NOTION, "notion-query-data-sources", { data }, { cache: false }); }
-      catch (e) { throw erroMcp(e); }
-      const p = payloadDe(r) || {};
-      for (const x of p.results || p.rows || []) itens.push(item(x));
-      if (!p.has_more || !p.next_cursor) break;
-      cursor = p.next_cursor;
-    }
+    const itens = (await lerBanco(VIEW_BIB, DS, "Adicionado em")).map(item);
     biblioteca = itens;
     return itens;
   })();
@@ -934,8 +951,8 @@ function ferramentas(passo) {
         let r;
         try { r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: DS_ID }, pages: [{ properties: props }], allow_async: false }); }
         catch (e) { throw erroMcp(e); }
-        biblioteca = null;
         const url = urlNotion(r);
+        if (biblioteca) biblioteca.unshift(item({ ...props, url, "Adicionado em": new Date().toISOString() }));
         const mini = c.imagem ? await guardarMiniatura(url, c.imagem, c.nome) : false;
         return { salvo: true, url, miniatura_na_galeria: mini };
       }),
@@ -954,7 +971,10 @@ function ferramentas(passo) {
         await garantirOpcoes(DS, DS_ID, multis, selects, ["Disciplina"]);
         try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "update_properties", properties: props }); }
         catch (e) { throw erroMcp(e); }
-        biblioteca = null;
+        if (biblioteca) {
+          const id = idPagina(url), i = biblioteca.findIndex((it) => idPagina(it.url) === id);
+          if (i >= 0) { const velho = biblioteca[i]; biblioteca[i] = { ...velho, ...Object.fromEntries(Object.entries(item({ ...props, url: velho.url })).filter(([k, v]) => k !== "url" && (Array.isArray(v) ? v.length : v))) }; }
+        }
         return { atualizado: true, miniatura_na_galeria: mini };
       }),
     },
@@ -979,18 +999,7 @@ async function carregarEstudos(forcar) {
   if (carregandoEst) return carregandoEst;
   carregandoEst = (async () => {
     if (!mcp) throw new Error("O Notion não está disponível nesta tela. Abra a Orla pelo Claude.");
-    const itens = []; let cursor = null;
-    for (let i = 0; i < 5; i++) {
-      const data = { mode: "rows", data_source_url: EST, limit: 100, sort: [{ property: "Adicionado em", direction: "descending" }] };
-      if (cursor) data.start_cursor = cursor;
-      let r;
-      try { r = await mcp.callTool(NOTION, "notion-query-data-sources", { data }, { cache: false }); }
-      catch (e) { throw erroMcp(e); }
-      const p = payloadDe(r) || {};
-      for (const x of p.results || p.rows || []) itens.push(itemEstudo(x));
-      if (!p.has_more || !p.next_cursor) break;
-      cursor = p.next_cursor;
-    }
+    const itens = (await lerBanco(VIEW_EST, EST, "Adicionado em")).map(itemEstudo);
     estudos = itens;
     return itens;
   })();
@@ -1189,11 +1198,7 @@ function itemProjeto(row) {
 async function carregarProjetos(forcar) {
   if (projetos && !forcar) return projetos;
   if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
-  let r;
-  try { r = await mcp.callTool(NOTION, "notion-query-data-sources", { data: { mode: "rows", data_source_url: PROJ, limit: 100, sort: [{ property: "Criado em", direction: "descending" }] } }, { cache: false }); }
-  catch (e) { throw erroMcp(e); }
-  const p = payloadDe(r) || {};
-  projetos = (p.results || p.rows || []).map(itemProjeto);
+  projetos = (await lerBanco(VIEW_PROJ, PROJ, "Criado em")).map(itemProjeto);
   return projetos;
 }
 function resumoProjeto(it) {
