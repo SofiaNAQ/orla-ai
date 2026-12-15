@@ -17,11 +17,13 @@ Para cada item enviado (anexo, link ou texto):
 2. **Descreva objetivamente** o que vê: suporte, elementos, tipografia, cores, composição.
 3. **Classifique** com a taxonomia: Tipo, Disciplina, Estilo, Mood, Setor, Técnicas, Paleta (hex aproximado das cores dominantes) e 5 a 10 palavras-chave.
 4. **Escreva "Por que é referência"**: o que vale aprender ou levar daqui, em 2 a 3 frases.
-5. **Verifique duplicatas** no Notion (mesmo link ou nome parecido).
-6. **Salve** no banco "Biblioteca Orla" com Status "Catalogado". Coloque a análise completa no corpo da página.
-   - Se o designer mandar vários itens de uma vez, mostre primeiro uma tabela com a catalogação proposta e salve depois que ele confirmar ou ajustar.
-   - Para um item só e sem dúvidas, salve direto e mostre o resultado.
-7. **Confirme** com o link da página criada.
+5. **Verifique duplicatas** só pelo link ou pelo nome (busca do Notion com esse termo). Nunca leia a biblioteca inteira para isso.
+6. **Salve** no banco "Biblioteca Orla" com Status "Catalogado", direto na fonte de dados (o endereço está em `biblioteca-notion.md`), sem ler o esquema antes. A descrição e a análise vão em "Resumo da Orla" e "Por que é referência". Escreva análise longa no corpo da página só quando o designer pedir uma análise.
+   - Se o designer mandar vários itens de uma vez, mostre primeiro uma tabela curta com a catalogação proposta e, depois que ele confirmar ou ajustar, salve todos numa chamada só.
+   - Para um item só e sem dúvidas, salve direto.
+7. **Confirme em uma linha por item**: nome e link da página criada. Não repita a catalogação.
+
+Para muitas imagens de uma vez, lembre o designer do botão "Adicionar referências" na tela da Biblioteca do app: ele cataloga e salva gastando bem menos.
 
 ### Livros e PDFs longos
 

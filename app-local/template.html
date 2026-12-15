@@ -205,6 +205,24 @@ textarea::placeholder{color:var(--n400)}
 .filtros input{flex:1 1 260px}
 .filtros select{flex:0 1 180px}
 .filtros button{min-height:44px;border:0;border-radius:14px;background:var(--w300);color:var(--p900);font-weight:600;padding:0 16px}
+.filtros button.add{background:var(--s300)}
+.novas{width:min(760px,94vw)}
+.novas .cab-n{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.novas .cab-n h3{font:600 20px/1.2 var(--titulo);margin:0;color:var(--n050)}
+.novas .cab-n .fechar{position:static}
+.novas .estado{padding:0 20px;margin:6px 0}.novas .erro-n{color:var(--erro)}
+.novas .lista-n{display:grid;gap:12px;padding:12px 20px}
+.novas .n{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--n600);border-radius:18px;padding:10px;background:var(--n800)}
+.novas .n>img{width:112px;height:112px;object-fit:cover;border-radius:12px}
+.novas .campos{display:grid;gap:6px}
+.novas .campos input[type=text],.novas .campos input[type=url]{width:100%;min-height:40px;border:1px solid var(--n600);border-radius:12px;background:var(--p900);color:var(--n100);padding:0 10px;font-size:15px}
+.novas .info{font-size:13px;color:var(--n300);margin:0}.novas .aviso-n{color:var(--w300)}
+.novas .inc{font-size:14px;display:flex;gap:8px;align-items:center}
+.novas .cores-n{display:flex;gap:4px;margin:0}.novas .cores-n i{width:18px;height:18px;border-radius:5px;display:inline-block}
+.novas .rodape{position:sticky;bottom:0;background:var(--p900);padding:14px 20px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--n600)}
+.novas .rodape button{min-height:44px;border-radius:999px;padding:0 18px;font-weight:600;border:1px solid var(--n600);background:var(--n800);color:var(--n100)}
+.novas .rodape .salvar{background:var(--s300);color:var(--p900);border:0}.novas .rodape .salvar:disabled{opacity:.5}
+@media (max-width:640px){.novas .n{grid-template-columns:72px minmax(0,1fr)}.novas .n>img{width:72px;height:72px}}
 .estado{max-width:1240px;margin:18px auto 0;color:var(--n300)}
 .estado:empty{display:none}
 .grade{max-width:1240px;margin:0 auto;padding:20px 0 40px;columns:4 240px;column-gap:14px}
@@ -374,6 +392,8 @@ main{display:block}
         <select id="f-estilo" aria-label="Estilo"></select>
         <select id="f-mood" aria-label="Mood"></select>
         <button id="recarregar" type="button">Atualizar</button>
+        <button id="adicionar" type="button" class="add">Adicionar referências</button>
+        <input type="file" id="arq-ref" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
       </div>
     </div>
     <p class="estado" id="estado"></p>
@@ -381,6 +401,7 @@ main{display:block}
   </section>
 </main>
 <dialog class="detalhe" id="detalhe" aria-label="Referência"></dialog>
+<dialog class="detalhe novas" id="novas" aria-label="Adicionar referências"></dialog>
 <div class="fundo-gaveta" id="fundo-gaveta"></div>
 <aside class="lista" id="lista" aria-label="Conversas">
   <div class="cab"><h2>Conversas</h2><button type="button" id="fechar-lista">Fechar</button></div>
@@ -883,6 +904,19 @@ function resumoItem(it) {
   return o;
 }
 
+/* Reduz a imagem antes de mandar para o Claude: menos tokens, e basta para catalogar e comentar. */
+async function reduzirImagem(f, lado = 800) {
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+    if (k === 1 && f.size < 400000) { bmp.close?.(); return f; }
+    const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+    const b = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.85));
+    return b || f;
+  } catch (e) { console.warn(e); return f; }
+}
+
 /* ---------- ferramentas da Orla ---------- */
 const S = { type: "array", items: { type: "string" } };
 const CAMPOS = {
@@ -908,8 +942,9 @@ async function fazerMiniatura(f) {
   if (!url.startsWith("data:image/webp")) url = cv.toDataURL("image/jpeg", 0.75);
   return url;
 }
-async function guardarMiniatura(urlPag, n, nome) {
-  const f = imgsTurno[(Number(n) || 1) - 1]; const id = idPagina(urlPag); const pasta = pastaMini();
+async function guardarMiniatura(urlPag, n, nome) { return guardarMiniaturaArquivo(urlPag, imgsTurno[(Number(n) || 1) - 1], nome); }
+async function guardarMiniaturaArquivo(urlPag, f, nome) {
+  const id = idPagina(urlPag); const pasta = pastaMini();
   if (!f || !id || !pasta) return false;
   try { const img = await comPrazo(fazerMiniatura(f), 20000, new Error("miniatura demorou")); await comPrazo(db.doc(`${pasta}/${id}`).set({ img, nome: String(nome || ""), em: Date.now() }), 20000, new Error("gravação demorou")); if (miniaturas) miniaturas.set(id, img); return true; }
   catch (e) { console.warn(e); return false; }
@@ -1495,6 +1530,22 @@ function nivelModelo(texto, anexos) {
   if (anexos || texto.length > 280 || PESADO.test(texto)) return "default";
   return "quick";
 }
+/* Manda só as ferramentas do assunto do pedido (cada ferramenta custa tokens em toda rodada).
+   Sem assunto reconhecível, manda todas. */
+const GRUPOS = {
+  bib: /(refer[eê]nc|salv|guard|catalog|bibliotec|inspira|paleta|moodboard|pinterest|behance|galeria|imagem|print)/i,
+  est: /(estud|aprend|resum|livro|cap[ií]tulo|aula|curso|revis|quiz|flashcard|anota|apostila|artigo|explic|ensin|conceito|trilha|perfil)/i,
+  proj: /(projet|client|briefing|prazo|entreg|proposta|etapa|job\b)/i,
+};
+function gruposDoPedido(nImgs, nDocs) {
+  const recentes = atual.msgs.filter((m) => m.r === "u").slice(-2).map((m) => m.t).join(" ");
+  const g = {};
+  for (const [k, re] of Object.entries(GRUPOS)) if (re.test(recentes)) g[k] = true;
+  if (nImgs) g.bib = true;
+  if (nDocs) g.est = true;
+  if (!Object.keys(g).length) return { bib: true, est: true, proj: true };
+  return g;
+}
 async function enviar() {
   if (ocupado) { aviso("A Orla ainda está terminando a mensagem anterior. Espere ou clique em Parar."); return; }
   const texto = $("#texto").value.trim();
@@ -1539,10 +1590,11 @@ async function enviar() {
       requestAnimationFrame(() => { agendado = false; passos.textContent = ""; pintarMd(md, ultimo); const perto = box.scrollHeight - box.scrollTop - box.clientHeight < 160; if (perto) box.scrollTop = box.scrollHeight; });
     },
   };
-  if (imgs.length) opts.images = imgs;
+  if (imgs.length) opts.images = await Promise.all(imgs.map((f) => reduzirImagem(f, 1000)));
   opts.modelTier = nivelModelo(msg.t, imgs.length + docsF.length);
   if (limites?.tools && mcp) {
-    let fs = [...ferramentasAprender(passo), ...ferramentasProjeto(passo), ...ferramentas(passo), ...ferramentasEstudo(passo)];
+    const g = gruposDoPedido(imgs.length, docsF.length);
+    let fs = [...ferramentasAprender(passo), ...(g.proj ? ferramentasProjeto(passo) : []), ...(g.bib ? ferramentas(passo) : []), ...(g.est ? ferramentasEstudo(passo) : [])];
     const max = limites.tools.maxCount;
     if (max && fs.length > max) { const corte = ["reorganizar_caderno", "buscar_no_notion", "registrar_no_perfil", "ler_perfil", "atualizar_referencia"]; for (const n of corte) { if (fs.length <= max) break; fs = fs.filter((f) => f.name !== n); } fs = fs.slice(0, max); }
     opts.tools = fs;
@@ -1634,6 +1686,151 @@ $("#grade").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-i]"); if (!b) return;
   const it = vistos[+b.dataset.i]; if (it) abrirDetalhe(it);
 });
+
+/* ---------- adicionar referências direto na biblioteca ----------
+   Sem passar pelo chat: uma chamada ao modelo leve cataloga até 5 imagens de uma vez,
+   e o próprio app salva no Notion. Bem mais barato que catalogar pela conversa. */
+let novas = [], loteId = 0, ctlNovas = null;
+const opcoesDe = (sch, nome) => (sch?.[nome]?.options || []).map((o) => o.name);
+function pedidoCatalogo(n, sch) {
+  const l = (nome) => opcoesDe(sch, nome).join(", ");
+  return `Você cataloga referências visuais de uma designer para a biblioteca dela. Há ${n} imagem(ns), nesta ordem. Devolva um array JSON com um objeto por imagem, na mesma ordem:
+{"nome": "nome curto e descritivo em português, até 60 caracteres", "tipo": "um de: ${l("Tipo")}", "disciplina": [de: ${l("Disciplina")}], "estilo": [de: ${l("Estilo")}], "mood": [de: ${l("Mood")}], "setor": [de: ${l("Setor")}; vazio se não der para saber], "tecnicas": [de: ${l("Técnicas")}], "palavras_chave": [5 a 8, minúsculas, singular, em português; prefira estas quando servirem: ${l("Palavras-chave")}], "paleta": "3 a 6 hex das cores dominantes, da mais para a menos dominante, separados por vírgula", "autor": "só se o nome estiver escrito na imagem; senão vazio", "resumo": "1 ou 2 frases objetivas: o que é e o que tem de interessante"}
+Use só valores das listas (palavras_chave podem ser novas). Não invente autor, ano nem fonte. Devolva só o JSON.`;
+}
+async function pedirJson(texto, opts) {
+  if (typeof sample.json === "function") return sample.json(texto, opts);
+  const r = await sample(texto, opts);
+  const m = String(r?.text || "").match(/\[[\s\S]*\]/);
+  return m ? JSON.parse(m[0]) : null;
+}
+function normalizarCatalogo(o, sch) {
+  const so = (nome, v) => { const ok = new Set(opcoesDe(sch, nome)); return [...new Set([].concat(v || []).map((x) => String(x).trim()))].filter((x) => x && (!ok.size || ok.has(x))); };
+  const tipos = opcoesDe(sch, "Tipo");
+  return {
+    nome: String(o?.nome || "").trim().slice(0, 90) || "Referência sem nome",
+    tipo: tipos.includes(o?.tipo) ? o.tipo : "Referência visual",
+    disciplina: so("Disciplina", o?.disciplina), estilo: so("Estilo", o?.estilo), mood: so("Mood", o?.mood),
+    setor: so("Setor", o?.setor), tecnicas: so("Técnicas", o?.tecnicas),
+    palavras_chave: [...new Set([].concat(o?.palavras_chave || []).map((x) => String(x).toLowerCase().trim()).filter(Boolean))].slice(0, 10),
+    paleta: (String(o?.paleta || "").match(/#[0-9a-f]{3,8}\b/gi) || []).slice(0, 6).join(", "),
+    autor: String(o?.autor || "").trim().slice(0, 120), resumo: String(o?.resumo || "").trim().slice(0, 600),
+  };
+}
+function pintarNovas(msg, erro) {
+  const d = $("#novas");
+  const ok = novas.filter((n) => n.dados && n.incluir).length;
+  const pronto = novas.length && novas.every((n) => n.dados);
+  d.innerHTML = `<div class="cab-n"><h3>Adicionar referências</h3><button type="button" class="fechar" aria-label="Fechar">×</button></div>
+${msg ? `<p class="estado${erro ? " erro-n" : ""}">${esc(msg)}</p>` : ""}
+<div class="lista-n">${novas.map((n, i) => `<div class="n"><img src="${esc(n.url)}" alt="">${n.dados ? `<div class="campos">
+<label class="inc"><input type="checkbox" data-i="${i}" data-k="incluir"${n.incluir ? " checked" : ""}> Salvar esta</label>
+<input type="text" data-i="${i}" data-k="nome" value="${esc(n.dados.nome)}" aria-label="Nome">
+<p class="info">${esc([n.dados.tipo, ...n.dados.disciplina, ...n.dados.estilo, ...n.dados.mood].join(" · "))}</p>
+${n.dados.paleta ? `<p class="cores-n">${coresDe({ paleta: n.dados.paleta }).map((c) => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join("")}</p>` : ""}
+<p class="info">${esc(n.dados.palavras_chave.join(", "))}</p>
+${n.dup ? `<p class="info aviso-n">Já existe “${esc(n.dup)}” na biblioteca.</p>` : ""}
+<input type="text" data-i="${i}" data-k="porque" value="${esc(n.porque)}" placeholder="Por que guardou? (opcional)" aria-label="Por que é referência">
+<input type="url" data-i="${i}" data-k="link" value="${esc(n.link)}" placeholder="Link de origem (opcional)" aria-label="Link de origem">
+</div>` : `<div class="campos"><p class="info">${n.erro ? esc(n.erro) : "Catalogando…"}</p></div>`}</div>`).join("")}</div>
+<div class="rodape"><button type="button" class="cancelar">Cancelar</button><button type="button" class="salvar"${ok && pronto ? "" : " disabled"}>Salvar ${ok} na biblioteca</button></div>`;
+}
+function fecharNovas() {
+  loteId++; ctlNovas?.abort(); ctlNovas = null;
+  novas.forEach((n) => URL.revokeObjectURL(n.url)); novas = [];
+  if ($("#novas").open) $("#novas").close();
+}
+async function catalogarNovas(fs) {
+  const meu = ++loteId;
+  novas = fs.map((f) => ({ f, url: URL.createObjectURL(f), dados: null, incluir: true, porque: "", link: "" }));
+  pintarNovas("Catalogando…");
+  $("#novas").showModal();
+  try {
+    if (!limites?.images) throw new Error("Esta tela não consegue enviar imagens para a Orla.");
+    const [sch] = await Promise.all([lerEsquema(DS), carregarBiblioteca(false).catch(() => null)]);
+    const lote = Math.max(1, Math.min(limites.images.maxCount || 5, 5));
+    for (let i = 0; i < novas.length; i += lote) {
+      if (meu !== loteId) return;
+      const parte = novas.slice(i, i + lote);
+      pintarNovas(`Catalogando ${Math.min(i + lote, novas.length)} de ${novas.length}…`);
+      const imgs = await Promise.all(parte.map((n) => reduzirImagem(n.f, 800)));
+      ctlNovas = new AbortController();
+      let r;
+      try { r = await pedirJson(pedidoCatalogo(parte.length, sch), { images: imgs, modelTier: "quick", cache: false, signal: ctlNovas.signal }); }
+      catch (e) { if (meu !== loteId) return; throw new Error(e?.code ? msgSample(e) || "Catalogação cancelada." : "A Orla não devolveu a catalogação. Tente de novo."); }
+      if (meu !== loteId) return;
+      const arr = Array.isArray(r) ? r : Array.isArray(r?.itens) ? r.itens : [];
+      parte.forEach((n, k) => {
+        n.dados = normalizarCatalogo(arr[k], sch);
+        const ex = (biblioteca || []).find((it) => norm(it.nome) === norm(n.dados.nome));
+        if (ex) { n.dup = ex.nome; n.incluir = false; }
+      });
+    }
+    pintarNovas("Confira e ajuste o que quiser antes de salvar.");
+  } catch (e) {
+    if (meu !== loteId) return;
+    novas.forEach((n) => { if (!n.dados) n.erro = "Não catalogada."; });
+    pintarNovas(e.message, true);
+  }
+}
+async function salvarNovas() {
+  const sel = novas.filter((n) => n.dados && n.incluir);
+  if (!sel.length || !mcp) return;
+  const d = $("#novas"), btn = d.querySelector(".salvar");
+  btn.disabled = true; d.querySelector(".cancelar").disabled = true;
+  let feitos = 0; const falhas = [];
+  try {
+    await carregarBiblioteca(false);
+    const semVazios = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => !(Array.isArray(v) && !v.length)));
+    const todos = sel.map((n) => propriedades({ status: "Catalogado", ...semVazios(n.dados), nome: n.dados.nome.trim() || "Referência sem nome", por_que: n.porque.trim(), link: n.link.trim() }));
+    const multis = {};
+    for (const t of todos) for (const [k, v] of Object.entries(t.multis)) multis[k] = [...new Set([...(multis[k] || []), ...v])];
+    btn.textContent = "Preparando…";
+    await garantirOpcoes(DS, DS_ID, multis, {}, ["Disciplina"]);
+    for (let i = 0; i < sel.length; i++) {
+      const n = sel[i], { props } = todos[i];
+      const link = String(props["Link"] || "").replace(/\/$/, "");
+      const dup = (biblioteca || []).find((it) => (link && it.link.replace(/\/$/, "") === link) || norm(it.nome) === norm(props["Nome"]));
+      if (dup) { falhas.push(`“${props["Nome"]}” já existe como “${dup.nome}”`); continue; }
+      btn.textContent = `Salvando ${i + 1} de ${sel.length}…`;
+      try {
+        const r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: DS_ID }, pages: [{ properties: props }], allow_async: false });
+        const url = urlNotion(r);
+        if (biblioteca) biblioteca.unshift(item({ ...props, url, "Adicionado em": new Date().toISOString() }));
+        if (url) await guardarMiniaturaArquivo(url, n.f, props["Nome"]);
+        n.salvo = true; feitos++;
+      } catch (e) { falhas.push(`“${props["Nome"]}”: ${msgMcp(e)}`); }
+    }
+  } catch (e) { falhas.push(e?.code ? msgMcp(e) : e.message); }
+  novas.filter((n) => n.salvo).forEach((n) => URL.revokeObjectURL(n.url));
+  novas = novas.filter((n) => !n.salvo);
+  if (biblioteca) { opcoesFiltros(biblioteca); filtrarGrade(); }
+  const txt = `Salvei ${feitos} ${feitos === 1 ? "referência" : "referências"} na biblioteca.`;
+  if (!falhas.length) { fecharNovas(); $("#estado").textContent = txt; }
+  else pintarNovas(`${txt} Não salvei: ${falhas.join("; ")}.`, true);
+}
+$("#adicionar").addEventListener("click", () => {
+  if (!sample || !mcp) { $("#estado").textContent = "Abra a Orla dentro do Claude, com o Notion conectado, para adicionar referências."; return; }
+  if (!limites?.images) { $("#estado").textContent = "Esta tela não consegue enviar imagens para a Orla."; return; }
+  $("#arq-ref").click();
+});
+$("#arq-ref").addEventListener("change", (e) => {
+  const fs = [...e.target.files].filter((f) => TIPOS_IMG.includes(f.type));
+  e.target.value = "";
+  if (fs.length > 20) $("#estado").textContent = "Peguei as 20 primeiras. Mande o resto depois.";
+  if (fs.length) catalogarNovas(fs.slice(0, 20));
+});
+$("#novas").addEventListener("input", (e) => {
+  const el = e.target, n = novas[+el.dataset.i]; if (!n || !el.dataset.k) return;
+  if (el.dataset.k === "incluir") { n.incluir = el.checked; const ok = novas.filter((x) => x.dados && x.incluir).length; const b = $("#novas .salvar"); b.textContent = `Salvar ${ok} na biblioteca`; b.disabled = !ok; }
+  else if (el.dataset.k === "nome") n.dados.nome = el.value;
+  else n[el.dataset.k] = el.value;
+});
+$("#novas").addEventListener("click", (e) => {
+  if (e.target.closest(".fechar, .cancelar")) { fecharNovas(); return; }
+  if (e.target.closest(".salvar")) salvarNovas();
+});
+$("#novas").addEventListener("cancel", (e) => { e.preventDefault(); if (!$("#novas .cancelar")?.disabled) fecharNovas(); });
 
 /* ---------- início ---------- */
 async function iniciar() {
