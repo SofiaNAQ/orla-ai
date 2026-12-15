@@ -207,22 +207,35 @@ textarea::placeholder{color:var(--n400)}
 .filtros button{min-height:44px;border:0;border-radius:14px;background:var(--w300);color:var(--p900);font-weight:600;padding:0 16px}
 .estado{max-width:1240px;margin:18px auto 0;color:var(--n300)}
 .estado:empty{display:none}
-.grade{max-width:1240px;margin:0 auto;padding:20px 0 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
-.grade>.vazio-bib,.grade>.estado{grid-column:1/-1}
-.card{background:var(--n800);border:1px solid var(--n700);border-radius:22px;overflow:hidden;transition:border-color .2s,transform .2s}
-.card:hover{border-color:var(--w400);transform:translateY(-2px)}
-.cores{display:flex;height:84px}
-.cores span{flex:1}
-.cores.sem{background:repeating-linear-gradient(135deg,var(--n700) 0 12px,var(--n800) 12px 24px)}
-.card .c{padding:14px 16px 16px}
-.card .tipo{font-size:13px;color:var(--w300);margin:0}
-.card h3{font:600 18px/1.25 var(--titulo);margin:4px 0 2px;color:var(--n050)}
-.card .autor{font-size:14px;color:var(--n300);margin:0 0 8px}
-.card .res{font-size:15px;margin:0 0 10px;color:var(--n200)}
-.card .pq{font-size:14px;border-left:3px solid var(--s300);padding-left:10px;margin:0 0 10px;color:var(--n200)}
+.grade{max-width:1240px;margin:0 auto;padding:20px 0 40px;columns:4 240px;column-gap:14px}
+.grade>.vazio-bib,.grade>.estado{column-span:all}
+.tile{display:block;width:100%;margin:0 0 14px;break-inside:avoid;position:relative;border:0;padding:0;border-radius:20px;overflow:hidden;background:var(--n800);cursor:zoom-in;transition:transform .2s,box-shadow .2s;text-align:left}
+.tile:hover{transform:translateY(-3px);box-shadow:0 16px 34px -14px #0F0715}
+.tile img{display:block;width:100%;height:auto}
+.tile .cores{display:flex;aspect-ratio:4/5}
+.tile .cores span{flex:1}
+.tile .cores.sem{background:repeating-linear-gradient(135deg,var(--n700) 0 12px,var(--n800) 12px 24px)}
+.tile .nome{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,#0F0715E6);color:var(--n050);font:600 15px/1.25 var(--titulo);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.tile:hover .nome,.tile:focus-visible .nome,.tile.sem-img .nome{opacity:1;transform:none}
+.detalhe{border:1px solid var(--n600);border-radius:28px;background:var(--p900);color:var(--n100);padding:0;width:min(880px,94vw);max-height:90vh;overflow:auto}
+.detalhe::backdrop{background:#0F0715CC;backdrop-filter:blur(4px)}
+.detalhe .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.detalhe .vis img{display:block;width:100%;height:100%;object-fit:cover;max-height:80vh}
+.detalhe .vis .cores{display:flex;height:100%;min-height:260px}.detalhe .vis .cores span{flex:1}
+.detalhe .c{padding:22px 22px 20px;position:relative}
+.detalhe .fechar{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--n600);background:var(--n800);color:var(--n100);font-size:20px;line-height:1}
+.detalhe .tipo{font-size:13px;color:var(--w300);margin:0 44px 0 0}
+.detalhe h3{font:600 22px/1.2 var(--titulo);margin:6px 44px 4px 0;color:var(--n050)}
+.detalhe .autor{font-size:14px;color:var(--n300);margin:0 0 10px}
+.detalhe .res{font-size:15px;margin:0 0 12px;color:var(--n200)}
+.detalhe .pq{font-size:14px;border-left:3px solid var(--s300);padding-left:10px;margin:0 0 12px;color:var(--n200)}
+.detalhe .hexes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;color:var(--n300)}
+.detalhe .hexes span{display:inline-flex;align-items:center;gap:5px}.detalhe .hexes i{width:14px;height:14px;border-radius:4px;display:inline-block}
+@media (max-width:640px){.detalhe .in{grid-template-columns:1fr}.detalhe .vis img{max-height:50vh}.detalhe .vis .cores{min-height:120px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 12px;padding:0}
 .chips li{font-size:13px;background:var(--w300);color:var(--p900);border-radius:999px;padding:3px 10px}
 .chips li.k{background:none;border:1px solid var(--n600);color:var(--n200)}
+.detalhe .acoes button.conv{background:var(--s300);color:var(--p900);border-radius:999px;padding:8px 16px}
 .acoes{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
 .acoes button{background:none;border:0;color:var(--s300);font-weight:600;padding:8px 0;min-height:40px}
 .acoes a{color:var(--w200)}
@@ -366,6 +379,7 @@ main{display:block}
     <div class="grade" id="grade"></div>
   </section>
 </main>
+<dialog class="detalhe" id="detalhe" aria-label="Referência"></dialog>
 <div class="fundo-gaveta" id="fundo-gaveta"></div>
 <aside class="lista" id="lista" aria-label="Conversas">
   <div class="cab"><h2>Conversas</h2><button type="button" id="fechar-lista">Fechar</button></div>
@@ -855,7 +869,34 @@ const CAMPOS = {
   por_que: { type: "string", description: "Por que a designer guardou, nas palavras dela" },
   resumo: { type: "string", description: "O que tem de interessante, 2 ou 3 linhas" },
   status: { type: "string", enum: ["Novo", "Catalogado", "Estudado"] },
+  imagem: { type: "number", description: "Número (1, 2...) da imagem anexada nesta mensagem que mostra esta referência. Vira a miniatura da galeria no app. Deixe de fora se não houver imagem." },
 };
+/* miniaturas da galeria: guardadas no db do app (privado), pelo id da página do Notion */
+let imgsTurno = [], miniaturas = null;
+const idPagina = (u) => (String(u || "").replace(/-/g, "").match(/[0-9a-f]{32}/gi) || []).pop() || "";
+const pastaMini = () => db && uid ? `data/users/${uid}/extra/miniaturas` : "";
+async function fazerMiniatura(f) {
+  const bmp = await createImageBitmap(f);
+  const lado = 480, k = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+  let url = cv.toDataURL("image/webp", 0.72);
+  if (!url.startsWith("data:image/webp")) url = cv.toDataURL("image/jpeg", 0.75);
+  return url;
+}
+async function guardarMiniatura(urlPag, n, nome) {
+  const f = imgsTurno[(Number(n) || 1) - 1]; const id = idPagina(urlPag); const pasta = pastaMini();
+  if (!f || !id || !pasta) return false;
+  try { const img = await fazerMiniatura(f); await db.doc(`${pasta}/${id}`).set({ img, nome: String(nome || ""), em: Date.now() }); if (miniaturas) miniaturas.set(id, img); return true; }
+  catch (e) { console.warn(e); return false; }
+}
+async function carregarMiniaturas() {
+  if (miniaturas) return miniaturas;
+  const pasta = pastaMini(); if (!pasta) return new Map();
+  try { const snap = await db.collection(pasta).get(); miniaturas = new Map(snap.docs.map((d) => [d.id, d.data().img]).filter(([, v]) => typeof v === "string" && v.startsWith("data:image/"))); }
+  catch (e) { console.warn(e); return new Map(); }
+  return miniaturas;
+}
 function ferramentas(passo) {
   return [
     {
@@ -886,7 +927,9 @@ function ferramentas(passo) {
         try { r = await mcp.callTool(NOTION, "notion-create-pages", { parent: { type: "data_source_id", data_source_id: DS_ID }, pages: [{ properties: props }], allow_async: false }); }
         catch (e) { throw erroMcp(e); }
         biblioteca = null;
-        return { salvo: true, url: urlNotion(r) };
+        const url = urlNotion(r);
+        const mini = c.imagem ? await guardarMiniatura(url, c.imagem, c.nome) : false;
+        return { salvo: true, url, miniatura_na_galeria: mini };
       }),
     },
     {
@@ -896,14 +939,15 @@ function ferramentas(passo) {
       execute: (c) => emFila(async () => {
         if (!mcp) throw new Error("O Notion não está disponível nesta tela.");
         passo("Atualizando no Notion");
-        const { url, ...resto } = c;
+        const { url, imagem, ...resto } = c;
         const { props, multis, selects } = propriedades(resto);
-        if (!Object.keys(props).length) throw new Error("Nenhum campo para atualizar.");
+        const mini = imagem ? await guardarMiniatura(url, imagem, resto.nome) : false;
+        if (!Object.keys(props).length) { if (mini) return { atualizado: true, miniatura_na_galeria: true }; throw new Error("Nenhum campo para atualizar."); }
         await garantirOpcoes(DS, DS_ID, multis, selects, ["Disciplina"]);
         try { await mcp.callTool(NOTION, "notion-update-page", { page_id: String(url), command: "update_properties", properties: props }); }
         catch (e) { throw erroMcp(e); }
         biblioteca = null;
-        return { atualizado: true };
+        return { atualizado: true, miniatura_na_galeria: mini };
       }),
     },
   ];
@@ -1439,6 +1483,7 @@ async function enviar() {
   if (!sample) { aviso("A Orla só funciona aberta dentro do Claude."); return; }
   if (!atual) novaConversa();
   const imgs = anexos.filter((a) => a.tipo === "img").map((a) => a.f);
+  imgsTurno = imgs;
   const docsF = anexos.filter((a) => a.tipo === "doc").map((a) => a.f);
   anexos.forEach((a) => a.url && URL.revokeObjectURL(a.url)); anexos = []; renderPrevias();
   $("#texto").value = ""; ajustar(); aviso("");
@@ -1513,15 +1558,30 @@ function opcoesFiltros(itens) {
     sel.innerHTML = `<option value="">${todos}</option>` + vals.map((v) => `<option${v === atualV ? " selected" : ""}>${esc(v)}</option>`).join("");
   }
 }
+function coresDe(it) { return (it.paleta.match(/#[0-9a-f]{3,8}\b/gi) || []).slice(0, 6); }
+function faixa(cores) { return cores.length ? `<div class="cores">${cores.map((c) => `<span style="background:${c}"></span>`).join("")}</div>` : `<div class="cores sem"></div>`; }
 function cartao(it, i) {
-  const cores = (it.paleta.match(/#[0-9a-f]{3,8}\b/gi) || []).slice(0, 6);
-  const faixa = cores.length ? `<div class="cores">${cores.map((c) => `<span style="background:${c}" title="${c}"></span>`).join("")}</div>` : `<div class="cores sem"></div>`;
-  const chips = [...it.disciplina, ...it.estilo, ...it.mood].map((c) => `<li>${esc(c)}</li>`).join("") + it.palavras.slice(0, 6).map((c) => `<li class="k">${esc(c)}</li>`).join("");
+  const img = miniaturas?.get(idPagina(it.url));
+  const vis = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : faixa(coresDe(it));
+  return `<button type="button" class="tile${img ? "" : " sem-img"}" data-i="${i}" aria-label="${esc(it.nome || "Referência")}">${vis}<span class="nome">${esc(it.nome || "Sem nome")}</span></button>`;
+}
+function abrirDetalhe(it) {
+  const img = miniaturas?.get(idPagina(it.url)), cores = coresDe(it);
+  const chips = [...it.disciplina, ...it.estilo, ...it.mood].map((c) => `<li>${esc(c)}</li>`).join("") + it.palavras.slice(0, 8).map((c) => `<li class="k">${esc(c)}</li>`).join("");
   const meta = [it.tipo, it.ano].filter(Boolean).join(" · ");
   const fonte = /^https:\/\//i.test(it.link) ? `<a href="${esc(it.link)}" target="_blank" rel="noopener">Ver fonte</a>` : "";
   const notion = /^https:\/\//i.test(it.url) ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">Abrir no Notion</a>` : "";
-  return `<article class="card">${faixa}<div class="c"><p class="tipo">${esc(meta)}</p><h3>${esc(it.nome || "Sem nome")}</h3>${it.autor ? `<p class="autor">${esc(it.autor)}</p>` : ""}${it.resumo ? `<p class="res">${esc(it.resumo)}</p>` : ""}${it.porque ? `<p class="pq">${esc(it.porque)}</p>` : ""}${chips ? `<ul class="chips">${chips}</ul>` : ""}<div class="acoes"><button type="button" data-i="${i}">Conversar sobre</button>${notion}${fonte}</div></div></article>`;
+  const hexes = cores.length ? `<p class="hexes">${cores.map((c) => `<span><i style="background:${c}"></i>${esc(c)}</span>`).join("")}</p>` : "";
+  const d = $("#detalhe");
+  d.innerHTML = `<div class="in"><div class="vis">${img ? `<img src="${esc(img)}" alt="">` : faixa(cores)}</div><div class="c"><button type="button" class="fechar" aria-label="Fechar">×</button><p class="tipo">${esc(meta)}</p><h3>${esc(it.nome || "Sem nome")}</h3>${it.autor ? `<p class="autor">${esc(it.autor)}</p>` : ""}${it.resumo ? `<p class="res">${esc(it.resumo)}</p>` : ""}${it.porque ? `<p class="pq">${esc(it.porque)}</p>` : ""}${hexes}${chips ? `<ul class="chips">${chips}</ul>` : ""}<div class="acoes"><button type="button" class="conv">Conversar sobre</button>${notion}${fonte}</div></div></div>`;
+  d.querySelector(".fechar").onclick = () => d.close();
+  d.querySelector(".conv").onclick = () => {
+    d.close(); location.hash = "#conversar";
+    if (!ocupado) { novaConversa(); preencher(`Vamos conversar sobre a referência “${it.nome}” da biblioteca (${it.url}). `); }
+  };
+  d.showModal();
 }
+$("#detalhe").addEventListener("click", (e) => { if (e.target.id === "detalhe") e.target.close(); });
 let vistos = [];
 function filtrarGrade() {
   const itens = biblioteca || [];
@@ -1538,7 +1598,7 @@ async function mostrarBiblioteca(forcar) {
   const est = $("#estado");
   if (!biblioteca || forcar) est.textContent = "Carregando a biblioteca do Notion…";
   const t = setTimeout(() => { if (!biblioteca) est.textContent = "O Notion está demorando para responder…"; }, 10000);
-  try { await carregarBiblioteca(forcar); est.textContent = ""; opcoesFiltros(biblioteca); filtrarGrade(); }
+  try { await Promise.all([carregarBiblioteca(forcar), carregarMiniaturas()]); est.textContent = ""; opcoesFiltros(biblioteca); filtrarGrade(); }
   catch (e) { est.textContent = e.message; }
   finally { clearTimeout(t); }
 }
@@ -1548,9 +1608,7 @@ $("#recarregar").addEventListener("click", () => mostrarBiblioteca(true));
 $("#grade").addEventListener("click", (e) => {
   if (e.target.id === "comecar") { location.hash = "#conversar"; preencher(ACOES.referencia[0]); aviso(ACOES.referencia[1]); return; }
   const b = e.target.closest("button[data-i]"); if (!b) return;
-  const it = vistos[+b.dataset.i]; if (!it) return;
-  location.hash = "#conversar";
-  if (!ocupado) { novaConversa(); preencher(`Vamos conversar sobre a referência “${it.nome}” da biblioteca (${it.url}). `); }
+  const it = vistos[+b.dataset.i]; if (it) abrirDetalhe(it);
 });
 
 /* ---------- início ---------- */
@@ -1581,6 +1639,7 @@ async function iniciar() {
     carregadas.sort((a, b) => (b.atualizada || 0) - (a.atualizada || 0));
     conversas = carregadas.concat(conversas.filter((c) => !carregadas.some((x) => x.id === c.id)));
     renderLista(); renderRecentes();
+    if (!$("#v-biblioteca").hidden) mostrarBiblioteca(false);
   } catch (e) { console.warn(e); $("#nota-db").textContent = "Não consegui carregar as conversas antigas."; }
 }
 novaConversa();
